@@ -1,0 +1,22 @@
+AIGoodFriend Official Binary Distribution
+=========================================
+
+This repository hosts prebuilt client installers and portable archives only.
+It contains ZERO proprietary application or server source code.
+
+Official Download Portal (Recommended):
+https://sunnyxorange.github.io/AIGoodFriend-Releases/
+
+Direct GitHub Releases:
+https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/latest
+
+Note: GitHub automatically attaches "Source code (zip)" and "Source code (tar.gz)"
+links to every Release tag. For this distribution repository, those archives contain
+only this NOTICE.txt file.
+
+---
+
+AIGoodFriend 官方公开二进制分发说明：
+本仓库仅用于分发客户端安装包与绿色压缩包，不包含任何客户端或服务端源代码。
+推荐直接访问纯净下载门户：https://sunnyxorange.github.io/AIGoodFriend-Releases/
+GitHub Release 页底部系统强制附带的 Source code (zip / tar.gz) 压缩包内仅包含本 NOTICE.txt 说明文件。
