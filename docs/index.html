@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>AIGoodFriend 官方客户端下载中心</title>
+  <link rel="icon" type="image/svg+xml" href="./logo.svg" />
   <style>
     :root {
       --bg: #0b0f17;
@@ -49,16 +50,17 @@
       gap: 12px;
     }
     .logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #2563eb, #10b981);
-      display: grid;
-      place-items: center;
-      color: #fff;
-      font-weight: 700;
-      font-size: 15px;
-      letter-spacing: -0.02em;
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(10, 17, 34, 0.45);
+    }
+    .logo svg {
+      width: 42px;
+      height: 42px;
+      display: block;
     }
     .brand h1 {
       margin: 0;
@@ -275,13 +277,43 @@
   <div class="wrap">
     <header>
       <div class="brand">
-        <div class="logo">AGF</div>
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 512 512" fill="none">
+            <defs>
+              <linearGradient id="agfWebBg" x1="48" y1="28" x2="464" y2="484" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0A1122"/>
+                <stop offset="100%" stop-color="#101E36"/>
+              </linearGradient>
+              <linearGradient id="agfWebRim" x1="36" y1="36" x2="476" y2="476" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.55"/>
+                <stop offset="50%" stop-color="#3B82F6" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#10B981" stop-opacity="0.6"/>
+              </linearGradient>
+              <linearGradient id="agfWebArch" x1="146" y1="126" x2="366" y2="376" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38BDF8"/>
+                <stop offset="55%" stop-color="#2563EB"/>
+                <stop offset="100%" stop-color="#1D4ED8"/>
+              </linearGradient>
+              <linearGradient id="agfWebSmile" x1="122" y1="274" x2="390" y2="274" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#059669"/>
+                <stop offset="50%" stop-color="#10B981"/>
+                <stop offset="100%" stop-color="#34D399"/>
+              </linearGradient>
+            </defs>
+            <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#agfWebBg)" stroke="url(#agfWebRim)" stroke-width="6"/>
+            <path d="M138 380 L256 116 L374 380" stroke="url(#agfWebArch)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M118 282 Q256 364 394 282" stroke="url(#agfWebSmile)" stroke-width="38" stroke-linecap="round"/>
+            <circle cx="118" cy="282" r="24" fill="#10B981" stroke="#0A1122" stroke-width="6"/>
+            <circle cx="394" cy="282" r="24" fill="#34D399" stroke="#0A1122" stroke-width="6"/>
+            <path d="M256 208 Q256 242 290 242 Q256 242 256 276 Q256 242 222 242 Q256 242 256 208 Z" fill="#FFFFFF"/>
+          </svg>
+        </div>
         <div>
           <h1>AIGoodFriend 官方下载中心</h1>
           <p>跨平台桌面端与无头节点代理（仅官方二进制安装包分发）</p>
         </div>
       </div>
-      <div class="ver-pill" id="versionPill">最新版本 v1.6.0</div>
+      <div class="ver-pill" id="versionPill">最新版本 v1.6.1</div>
     </header>
 
     <section class="hero">
@@ -294,8 +326,8 @@
       <div class="cta-row" id="heroCtas"></div>
       <div class="highlights">
         <div class="hi-item">
-          <strong>极速在线安装器 (17.0 KiB)</strong>
-          <span>Windows 推荐 WebSetup，自动识别本地代理并校验 SHA-256，支持文件名预绑定 [AGF...] 令牌。</span>
+          <strong>极速在线安装器 (&lt; 75 KiB)</strong>
+          <span>Windows 推荐 WebSetup，内嵌品牌数字图标，自动识别本地代理并校验 SHA-256，支持文件名预绑定 [AGF...] 令牌。</span>
         </div>
         <div class="hi-item">
           <strong>精简离线全量包 (~103 MiB)</strong>
@@ -347,21 +379,21 @@ agf engine install-singbox</pre>
 
   <script>
     const FALLBACK_MANIFEST = {
-      tag: 'client-v1.6.0',
-      version: '1.6.0',
+      tag: 'client-v1.6.1',
+      version: '1.6.1',
       assets: [
-        { name: 'AIGoodFriend-WebSetup-x64-v1.6.0.exe', size: 17408, sha256: 'd6229ce7b4960ba8d0a3c53645ef66eba39785b51210d6598726597399483589', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.0/AIGoodFriend-WebSetup-x64-v1.6.0.exe' },
-        { name: 'AIGoodFriend-Setup-x64-v1.6.0.exe', size: 107979944, sha256: '7b1f7c916a5e627706b9c33b142edbb79a540b430bcbec540de1e68c8f6c3859', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.0/AIGoodFriend-Setup-x64-v1.6.0.exe' },
-        { name: 'AIGoodFriend-Windows-x64-v1.6.0.zip', size: 107967640, sha256: '17937d2e91f94dcbedc4afce9aa0d8b29eb151151ef4c64c49a9f1bfd41a832c', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.0/AIGoodFriend-Windows-x64-v1.6.0.zip' },
-        { name: 'AIGoodFriend-macOS-arm64-v1.6.0.dmg', size: 105533137, sha256: 'a7e509fc2b704d30e6be966676fc428e94b88b2e23acb7b1ece8c10ea5f1eddb', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.0/AIGoodFriend-macOS-arm64-v1.6.0.dmg' },
-        { name: 'AIGoodFriend-macOS-arm64-v1.6.0.zip', size: 102068462, sha256: 'a775df4bdb3f0827588b0bb2e0cd2977c4f2f1c1c104e6432ce8db2bf8329797', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.0/AIGoodFriend-macOS-arm64-v1.6.0.zip' },
-        { name: 'AIGoodFriend-macOS-x64-v1.6.0.dmg', size: 109945360, sha256: '7e627a757d76da6a2e2533d37116dcdc23a0a561fb61ce69484e7946c75e763a', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.0/AIGoodFriend-macOS-x64-v1.6.0.dmg' },
-        { name: 'AIGoodFriend-macOS-x64-v1.6.0.zip', size: 106468067, sha256: '21a991bc6e2ee89650e8950a6abcef6ec415dd72c7bcd0f5e32c994a95c3b41e', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.0/AIGoodFriend-macOS-x64-v1.6.0.zip' },
-        { name: 'AIGoodFriend-Linux-x86_64-v1.6.0.AppImage', size: 102232687, sha256: '01baa0854ab4bbe1203e61149b4ff97a519f504a4f66e24561fa8ac14cb16fff', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.0/AIGoodFriend-Linux-x86_64-v1.6.0.AppImage' },
-        { name: 'AIGoodFriend-Linux-amd64-v1.6.0.deb', size: 71090810, sha256: '33fea87ec753d1f67c44ff27a5e3c09abc514358ecf500fb3878f17d731e4b44', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.0/AIGoodFriend-Linux-amd64-v1.6.0.deb' },
-        { name: 'AIGoodFriend-Linux-x64-v1.6.0.tar.gz', size: 97066299, sha256: '56cdeccffb744740bc44b1c34f82ab4ac01f95a370f10dccf915c23343b04fd7', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.0/AIGoodFriend-Linux-x64-v1.6.0.tar.gz' },
-        { name: 'AIGoodFriend-Linux-arm64-v1.6.0.tar.gz', size: 97063807, sha256: '716a68f4b99ef635cf2aba5fe208c32ebbd0575fc5589a45f762645c7fb56aeb', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.0/AIGoodFriend-Linux-arm64-v1.6.0.tar.gz' },
-        { name: 'AIGoodFriend-CLI-Portable-v1.6.0.zip', size: 135854, sha256: '64aa376fa4750d233cb88a3cb345deeb4eb317364aafec3de14c3b0bc6ff8d53', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.0/AIGoodFriend-CLI-Portable-v1.6.0.zip' },
+        { name: 'AIGoodFriend-WebSetup-x64-v1.6.1.exe', size: 71168, sha256: 'ff67500a7b47998322944646269882ae506caa1bd79f237ac616e5af7be1a2f5', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.1/AIGoodFriend-WebSetup-x64-v1.6.1.exe' },
+        { name: 'AIGoodFriend-Setup-x64-v1.6.1.exe', size: 108106909, sha256: '9c2c82bd4e80dabae48d626a4695d7097fe3726eb7891884cbf5e5462d9fe6df', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.1/AIGoodFriend-Setup-x64-v1.6.1.exe' },
+        { name: 'AIGoodFriend-Windows-x64-v1.6.1.zip', size: 108041357, sha256: 'cb8615571eb03dbac7114c037d8d0023678712527c45d283ab26b68e96c403e8', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.1/AIGoodFriend-Windows-x64-v1.6.1.zip' },
+        { name: 'AIGoodFriend-macOS-arm64-v1.6.1.dmg', size: 105584699, sha256: 'a4d4de5f417d36140a63d493cb70e32b7af5a7cb9da9e8ec1f04ad6627c023bf', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.1/AIGoodFriend-macOS-arm64-v1.6.1.dmg' },
+        { name: 'AIGoodFriend-macOS-arm64-v1.6.1.zip', size: 101998044, sha256: '09f68d1d3364725b990538c255dd47d9bafedca640fba23aac26c5d18f2535a8', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.1/AIGoodFriend-macOS-arm64-v1.6.1.zip' },
+        { name: 'AIGoodFriend-macOS-x64-v1.6.1.dmg', size: 109998116, sha256: '57bb22ef14a69bba3ddf2a21010991f330e5e6849f2f7d6dbf9c631f826eabd9', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.1/AIGoodFriend-macOS-x64-v1.6.1.dmg' },
+        { name: 'AIGoodFriend-macOS-x64-v1.6.1.zip', size: 106397649, sha256: '647e9ec4bbd2d71760b62b8cbbba370b7c2c27855093e7d6c92f26e7fa7c8956', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.1/AIGoodFriend-macOS-x64-v1.6.1.zip' },
+        { name: 'AIGoodFriend-Linux-x86_64-v1.6.1.AppImage', size: 102232686, sha256: '632d8913fa406d29397e378d26bc90a86bfc5a8f119a8794b2cf8bf8685c4e2a', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.1/AIGoodFriend-Linux-x86_64-v1.6.1.AppImage' },
+        { name: 'AIGoodFriend-Linux-amd64-v1.6.1.deb', size: 71292390, sha256: '23e814e835045edd09813428d7708d98528e84529001a30b5897a0f702ae6b0a', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.1/AIGoodFriend-Linux-amd64-v1.6.1.deb' },
+        { name: 'AIGoodFriend-Linux-x64-v1.6.1.tar.gz', size: 97135231, sha256: '6d235a9f80b10cf8be2620f806cd6d865014b02a66b04ec6fcee3a72920fee8b', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.1/AIGoodFriend-Linux-x64-v1.6.1.tar.gz' },
+        { name: 'AIGoodFriend-Linux-arm64-v1.6.1.tar.gz', size: 97132660, sha256: '00b14bf1cdc57aefcf6c3b89902819285284804c52037319a358682b52512b5a', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.1/AIGoodFriend-Linux-arm64-v1.6.1.tar.gz' },
+        { name: 'AIGoodFriend-CLI-Portable-v1.6.1.zip', size: 135858, sha256: 'b718a358d4df5179d0d5db2737057e1d639dd5a209fa2457002342f522233901', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.1/AIGoodFriend-CLI-Portable-v1.6.1.zip' },
       ]
     };
 
