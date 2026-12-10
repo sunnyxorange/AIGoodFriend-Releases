@@ -11,14 +11,17 @@ jobs:
   ingest:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout README repository
+      - name: Checkout main branch (with binaries-only fetch)
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
-      - name: Download verified assets, check SHA-256, and publish GitHub Release
+      - name: Download verified assets, publish binaries-only release, and update Pages manifest
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PAYLOAD_JSON: ${{ toJson(github.event.client_payload) }}
         run: |
+          git fetch origin binaries-only:refs/remotes/origin/binaries-only
           node - <<'EOF'
           const { execFileSync } = require('node:child_process')
           const { createHash } = require('node:crypto')
@@ -35,6 +38,12 @@ jobs:
             })
           }
 
+          function fmtSize(bytes) {
+            if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MiB`
+            if (bytes >= 1024) return `${(bytes / 1024).toFixed(1)} KiB`
+            return `${bytes} B`
+          }
+
           async function main() {
             const payload = JSON.parse(process.env.PAYLOAD_JSON || '{}')
             const tag = String(payload.tag || '').trim()
@@ -42,11 +51,18 @@ jobs:
             const assets = Array.isArray(payload.assets) ? payload.assets : []
             if (assets.length === 0) throw new Error('Missing payload.assets')
 
+            const repo = process.env.GITHUB_REPOSITORY
+            const owner = repo.split('/')[0]
+            const repoName = repo.split('/')[1]
+            const portalUrl = `https://${owner}.github.io/${repoName}/`
+            const binariesSha = execFileSync('git', ['rev-parse', 'origin/binaries-only'], { encoding: 'utf8' }).trim()
+
             const dir = '/tmp/agf-ingest'
             rmSync(dir, { recursive: true, force: true })
             mkdirSync(dir, { recursive: true })
 
             const downloaded = []
+            const manifestAssets = []
             for (const item of assets) {
               const name = String(item.name || '').trim()
               const url = String(item.url || '').trim()
@@ -55,34 +71,74 @@ jobs:
               const outPath = join(dir, name)
               console.log(`Downloading ${name}...`)
               execFileSync('curl', ['-fSL', '--retry', '3', '-o', outPath, url], { stdio: 'inherit' })
-              if (expectedSha) {
-                const actualSha = await sha256File(outPath)
-                if (actualSha !== expectedSha) {
-                  throw new Error(`SHA-256 mismatch for ${name}: expected ${expectedSha}, got ${actualSha}`)
-                }
-                console.log(`Verified ${name} sha256=${actualSha}`)
+              const actualSha = await sha256File(outPath)
+              if (expectedSha && actualSha !== expectedSha) {
+                throw new Error(`SHA-256 mismatch for ${name}: expected ${expectedSha}, got ${actualSha}`)
               }
+              const stat = require('node:fs').statSync(outPath)
+              console.log(`Verified ${name} sha256=${actualSha}`)
               downloaded.push(outPath)
+              if (name !== 'latest.json' && !name.startsWith('agf-bundle-')) {
+                manifestAssets.push({
+                  name,
+                  size: stat.size,
+                  sha256: actualSha,
+                  url: `https://github.com/${repo}/releases/download/${tag}/${name}`,
+                })
+              }
             }
 
-            const notesPath = join(dir, 'notes.md')
-            writeFileSync(notesPath, String(payload.notes || `Official public release ${tag}`), 'utf8')
-            const repo = process.env.GITHUB_REPOSITORY
+            // Force tag ref to binaries-only commit so Source code archives contain only NOTICE.txt
+            let tagExists = false
+            try {
+              execFileSync('gh', ['api', `repos/${repo}/git/refs/tags/${tag}`], { stdio: 'ignore' })
+              tagExists = true
+            } catch {}
+            if (tagExists) {
+              execFileSync('gh', ['api', '--method', 'PATCH', `repos/${repo}/git/refs/tags/${tag}`, '-f', `sha=${binariesSha}`, '-F', 'force=true'], { stdio: 'inherit' })
+            } else {
+              execFileSync('gh', ['api', '--method', 'POST', `repos/${repo}/git/refs`, '-f', `ref=refs/tags/${tag}`, '-f', `sha=${binariesSha}`], { stdio: 'inherit' })
+            }
 
-            let exists = false
+            const notesLines = [
+              `**纯净直连下载门户（推荐客户直接打开，无底部 \`Source code\` 干扰）**：${portalUrl}`,
+              '',
+              '> **下载提示**：请在下方 **Assets** 列表中选择对应操作系统的安装包下载（Windows 推荐仅 `17 KiB` 的 `WebSetup` 在线安装器或 `Setup` 离线完整包）。',
+              '> 列表最底部的 `Source code (zip)` / `Source code (tar.gz)` 为 GitHub 平台强制自动生成的空说明包，内容已隔离为仅含 1 份 `NOTICE.txt` 声明文件，**不含任何程序或业务源码**。',
+              '',
+              '### 文件清单与 SHA-256 校验',
+              '| 文件名 | 大小 | SHA-256 |',
+              '| --- | --- | --- |',
+              ...manifestAssets.map(a => `| [${a.name}](${a.url}) | ${fmtSize(a.size)} | \`${a.sha256}\` |`),
+            ]
+            const notesPath = join(dir, 'notes.md')
+            writeFileSync(notesPath, notesLines.join('\n'), 'utf8')
+
+            let releaseExists = false
             try {
               execFileSync('gh', ['release', 'view', tag, '--repo', repo], { stdio: 'ignore' })
-              exists = true
+              releaseExists = true
             } catch {}
 
-            if (exists) {
+            const title = String(payload.title || `AIGoodFriend Client ${tag}`)
+            if (releaseExists) {
               execFileSync('gh', ['release', 'upload', tag, ...downloaded, '--repo', repo, '--clobber'], { stdio: 'inherit' })
-              if (payload.notes) {
-                execFileSync('gh', ['release', 'edit', tag, '--repo', repo, '--title', String(payload.title || `AIGoodFriend Client ${tag}`), '--notes-file', notesPath], { stdio: 'inherit' })
-              }
+              execFileSync('gh', ['release', 'edit', tag, '--repo', repo, '--target', 'binaries-only', '--title', title, '--notes-file', notesPath], { stdio: 'inherit' })
             } else {
-              execFileSync('gh', ['release', 'create', tag, ...downloaded, '--repo', repo, '--title', String(payload.title || `AIGoodFriend Client ${tag}`), '--notes-file', notesPath], { stdio: 'inherit' })
+              execFileSync('gh', ['release', 'create', tag, ...downloaded, '--repo', repo, '--target', 'binaries-only', '--title', title, '--notes-file', notesPath], { stdio: 'inherit' })
             }
+
+            // Update docs/releases-manifest.json on main so GitHub Pages updates automatically
+            mkdirSync('docs', { recursive: true })
+            const manifest = {
+              product: 'AIGoodFriend',
+              tag,
+              version: tag.replace(/^client-v/u, ''),
+              publishedAt: new Date().toISOString(),
+              releaseUrl: `https://github.com/${repo}/releases/tag/${tag}`,
+              assets: manifestAssets,
+            }
+            writeFileSync('docs/releases-manifest.json', `${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
           }
 
           main().catch(err => {
@@ -90,3 +146,10 @@ jobs:
             process.exit(1)
           })
           EOF
+          if ! git diff --quiet docs/releases-manifest.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add docs/releases-manifest.json
+            git commit -m "chore: update Pages releases-manifest.json for ${{ github.event.client_payload.tag }}"
+            git push origin HEAD:main
+          fi

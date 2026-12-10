@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AIGoodFriend 官方客户端下载中心</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel-2: #192233;
+      --border: #253248;
+      --text: #eef3fb;
+      --muted: #93a4bf;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #10b981;
+      --badge: rgba(59, 130, 246, 0.14);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(1200px 540px at 50% -180px, rgba(59,130,246,0.18), transparent 70%), var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 40px 20px 72px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 32px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #10b981);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .ver-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--badge);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .hero {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 28px;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .hero h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 650;
+    }
+    .hero .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 620px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn:hover { background: #222e44; border-color: #364968; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 7px;
+    }
+    .highlights {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .hi-item {
+      background: rgba(11, 15, 23, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .hi-item strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 4px;
+      color: #dbeafe;
+    }
+    .hi-item span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .tab {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 500;
+      background: rgba(25, 34, 51, 0.65);
+      font-size: 12px;
+    }
+    tr:last-child td { border-bottom: none; }
+    .pkg-name {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: #e2e8f0;
+      word-break: break-all;
+    }
+    .pkg-desc {
+      display: block;
+      font-family: var(--sans);
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .hash-cell {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+    .cli-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .cli-box h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+    pre {
+      margin: 10px 0 0;
+      padding: 14px;
+      border-radius: 10px;
+      background: #090d14;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      overflow-x: auto;
+    }
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    @media (max-width: 720px) {
+      th.hide-sm, td.hide-sm { display: none; }
+      .actions { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">AGF</div>
+        <div>
+          <h1>AIGoodFriend 官方下载中心</h1>
+          <p>跨平台桌面端与无头节点代理（仅官方二进制安装包分发）</p>
+        </div>
+      </div>
+      <div class="ver-pill" id="versionPill">最新版本 v1.6.0</div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <h2 id="heroTitle">下载 AIGoodFriend 客户端</h2>
+          <p class="sub" id="heroSub">已为当前设备匹配推荐安装包，支持双模激活（AGFL1 离线直通码与 AGF1 云端交付码）、按需内核下载与 SHA-256 校验。</p>
+        </div>
+      </div>
+      <div class="cta-row" id="heroCtas"></div>
+      <div class="highlights">
+        <div class="hi-item">
+          <strong>极速在线安装器 (17.0 KiB)</strong>
+          <span>Windows 推荐 WebSetup，自动识别本地代理并校验 SHA-256，支持文件名预绑定 [AGF...] 令牌。</span>
+        </div>
+        <div class="hi-item">
+          <strong>精简离线全量包 (~103 MiB)</strong>
+          <span>默认使用内置双跳节点隧道（支持国内 CIDR 直连），需要时可通过 UI 或 agf engine 按需装内核。</span>
+        </div>
+        <div class="hi-item">
+          <strong>全文件 SHA-256 可核验</strong>
+          <span>所有安装包均经过云端 CI 独立签名校验，点击任意行可一键复制 SHA-256 哈希核对一致性。</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="tabs" id="platformTabs">
+      <button class="tab active" data-filter="all">全部平台</button>
+      <button class="tab" data-filter="windows">Windows</button>
+      <button class="tab" data-filter="macos">macOS</button>
+      <button class="tab" data-filter="linux">Linux</button>
+      <button class="tab" data-filter="cli">无头 CLI</button>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>平台 / 说明</th>
+            <th>文件名</th>
+            <th>体积</th>
+            <th class="hide-sm">SHA-256 摘要</th>
+            <th style="text-align:right">操作</th>
+          </tr>
+        </thead>
+        <tbody id="assetRows"></tbody>
+      </table>
+    </div>
+
+    <section class="cli-box">
+      <h3>无头服务器 / 开发者快速接入 (CLI)</h3>
+      <span style="font-size:13px;color:var(--muted)">适用于 Linux VPS、macOS 终端或无桌面自动化节点：下载下方 AIGoodFriend-CLI-Portable 压缩包解压运行即可。</span>
+      <pre>agf --version
+agf bootstrap &lt;AGFL1...|AGF1...|AGFP-...&gt;
+agf engine status
+agf engine install-singbox</pre>
+    </section>
+
+    <footer>
+      AIGoodFriend Official Binary Distribution Portal · All binaries are checksum-verified.
+    </footer>
+  </div>
+
+  <script>
+    const FALLBACK_MANIFEST = {
+      tag: 'client-v1.6.0',
+      version: '1.6.0',
+      assets: [
+        { name: 'AIGoodFriend-WebSetup-x64-v1.6.0.exe', size: 17408, sha256: 'd6229ce7b4960ba8d0a3c53645ef66eba39785b51210d6598726597399483589', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.0/AIGoodFriend-WebSetup-x64-v1.6.0.exe' },
+        { name: 'AIGoodFriend-Setup-x64-v1.6.0.exe', size: 107979944, sha256: '7b1f7c916a5e627706b9c33b142edbb79a540b430bcbec540de1e68c8f6c3859', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.0/AIGoodFriend-Setup-x64-v1.6.0.exe' },
+        { name: 'AIGoodFriend-Windows-x64-v1.6.0.zip', size: 107967640, sha256: '17937d2e91f94dcbedc4afce9aa0d8b29eb151151ef4c64c49a9f1bfd41a832c', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.0/AIGoodFriend-Windows-x64-v1.6.0.zip' },
+        { name: 'AIGoodFriend-macOS-arm64-v1.6.0.dmg', size: 105533137, sha256: 'a7e509fc2b704d30e6be966676fc428e94b88b2e23acb7b1ece8c10ea5f1eddb', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.0/AIGoodFriend-macOS-arm64-v1.6.0.dmg' },
+        { name: 'AIGoodFriend-macOS-arm64-v1.6.0.zip', size: 102068462, sha256: 'a775df4bdb3f0827588b0bb2e0cd2977c4f2f1c1c104e6432ce8db2bf8329797', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.0/AIGoodFriend-macOS-arm64-v1.6.0.zip' },
+        { name: 'AIGoodFriend-macOS-x64-v1.6.0.dmg', size: 109945360, sha256: '7e627a757d76da6a2e2533d37116dcdc23a0a561fb61ce69484e7946c75e763a', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.0/AIGoodFriend-macOS-x64-v1.6.0.dmg' },
+        { name: 'AIGoodFriend-macOS-x64-v1.6.0.zip', size: 106468067, sha256: '21a991bc6e2ee89650e8950a6abcef6ec415dd72c7bcd0f5e32c994a95c3b41e', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.0/AIGoodFriend-macOS-x64-v1.6.0.zip' },
+        { name: 'AIGoodFriend-Linux-x86_64-v1.6.0.AppImage', size: 102232687, sha256: '01baa0854ab4bbe1203e61149b4ff97a519f504a4f66e24561fa8ac14cb16fff', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.0/AIGoodFriend-Linux-x86_64-v1.6.0.AppImage' },
+        { name: 'AIGoodFriend-Linux-amd64-v1.6.0.deb', size: 71090810, sha256: '33fea87ec753d1f67c44ff27a5e3c09abc514358ecf500fb3878f17d731e4b44', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.0/AIGoodFriend-Linux-amd64-v1.6.0.deb' },
+        { name: 'AIGoodFriend-Linux-x64-v1.6.0.tar.gz', size: 97066299, sha256: '56cdeccffb744740bc44b1c34f82ab4ac01f95a370f10dccf915c23343b04fd7', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.0/AIGoodFriend-Linux-x64-v1.6.0.tar.gz' },
+        { name: 'AIGoodFriend-Linux-arm64-v1.6.0.tar.gz', size: 97063807, sha256: '716a68f4b99ef635cf2aba5fe208c32ebbd0575fc5589a45f762645c7fb56aeb', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.0/AIGoodFriend-Linux-arm64-v1.6.0.tar.gz' },
+        { name: 'AIGoodFriend-CLI-Portable-v1.6.0.zip', size: 135854, sha256: '64aa376fa4750d233cb88a3cb345deeb4eb317364aafec3de14c3b0bc6ff8d53', url: 'https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v1.6.0/AIGoodFriend-CLI-Portable-v1.6.0.zip' },
+      ]
+    };
+
+    function classifyAsset(name) {
+      if (name.includes('WebSetup')) return { platform: 'windows', label: 'Windows x64 极速在线安装器', desc: '体积最小，自动识别代理与文件名预绑定令牌', order: 1 };
+      if (name.includes('Setup-x64')) return { platform: 'windows', label: 'Windows x64 离线完整包', desc: '单文件自动解压安装，适合无外网环境', order: 2 };
+      if (name.includes('Windows-x64')) return { platform: 'windows', label: 'Windows x64 绿色便携版', desc: '解压即用，免安装', order: 3 };
+      if (name.includes('macOS-arm64') && name.endsWith('.dmg')) return { platform: 'macos', label: 'macOS Apple Silicon (M1-M4)', desc: 'DMG 标准镜像安装包', order: 4 };
+      if (name.includes('macOS-arm64') && name.endsWith('.zip')) return { platform: 'macos', label: 'macOS Apple Silicon 压缩包', desc: 'ZIP 免挂载压缩包', order: 5 };
+      if (name.includes('macOS-x64') && name.endsWith('.dmg')) return { platform: 'macos', label: 'macOS Intel (x64)', desc: 'DMG 标准镜像安装包', order: 6 };
+      if (name.includes('macOS-x64') && name.endsWith('.zip')) return { platform: 'macos', label: 'macOS Intel 压缩包', desc: 'ZIP 免挂载压缩包', order: 7 };
+      if (name.endsWith('.AppImage')) return { platform: 'linux', label: 'Linux x86_64 AppImage', desc: '主流桌面发行版通用单文件', order: 8 };
+      if (name.endsWith('.deb')) return { platform: 'linux', label: 'Linux amd64 (.deb)', desc: 'Ubuntu / Debian 官方安装包', order: 9 };
+      if (name.includes('Linux-x64') && name.endsWith('.tar.gz')) return { platform: 'linux', label: 'Linux x64 归档包', desc: 'tar.gz 便携包', order: 10 };
+      if (name.includes('Linux-arm64') && name.endsWith('.tar.gz')) return { platform: 'linux', label: 'Linux arm64 归档包', desc: 'ARM64 服务器/设备便携包', order: 11 };
+      if (name.includes('CLI-Portable')) return { platform: 'cli', label: '全平台无头 CLI 便携版', desc: '无需桌面环境，需 Node >= 20', order: 12 };
+      return { platform: 'other', label: name, desc: '', order: 99 };
+    }
+
+    function fmtSize(bytes) {
+      if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2) + ' MiB';
+      if (bytes >= 1024) return (bytes / 1024).toFixed(1) + ' KiB';
+      return bytes + ' B';
+    }
+
+    function detectOS() {
+      const ua = navigator.userAgent || '';
+      if (/Mac/i.test(ua)) return 'macos';
+      if (/Linux/i.test(ua) && !/Android/i.test(ua)) return 'linux';
+      return 'windows';
+    }
+
+    let currentManifest = FALLBACK_MANIFEST;
+    let activeFilter = 'all';
+
+    function renderHero(manifest) {
+      const os = detectOS();
+      const assets = manifest.assets || [];
+      const find = fn => assets.find(a => fn(a.name));
+      const ctas = [];
+      let osLabel = 'Windows';
+
+      if (os === 'macos') {
+        osLabel = 'macOS';
+        const arm = find(n => n.includes('macOS-arm64') && n.endsWith('.dmg'));
+        const intel = find(n => n.includes('macOS-x64') && n.endsWith('.dmg'));
+        if (arm) ctas.push({ title: `下载 macOS Apple Silicon (.dmg, ${fmtSize(arm.size)})`, url: arm.url, primary: true });
+        if (intel) ctas.push({ title: `下载 macOS Intel (.dmg, ${fmtSize(intel.size)})`, url: intel.url, primary: false });
+      } else if (os === 'linux') {
+        osLabel = 'Linux';
+        const app = find(n => n.endsWith('.AppImage'));
+        const deb = find(n => n.endsWith('.deb'));
+        if (app) ctas.push({ title: `下载 Linux AppImage (${fmtSize(app.size)})`, url: app.url, primary: true });
+        if (deb) ctas.push({ title: `下载 Debian/Ubuntu .deb (${fmtSize(deb.size)})`, url: deb.url, primary: false });
+      } else {
+        const web = find(n => n.includes('WebSetup'));
+        const setup = find(n => n.includes('Setup-x64'));
+        if (web) ctas.push({ title: `极速在线安装器 WebSetup (${fmtSize(web.size)})`, url: web.url, primary: true });
+        if (setup) ctas.push({ title: `离线完整安装包 Setup (${fmtSize(setup.size)})`, url: setup.url, primary: false });
+      }
+
+      document.getElementById('versionPill').textContent = `最新版本 v${manifest.version || '1.6.0'}`;
+      document.getElementById('heroTitle').textContent = `下载 AIGoodFriend v${manifest.version || '1.6.0'}（已识别当前系统：${osLabel}）`;
+      document.getElementById('heroCtas').innerHTML = ctas.map(c =>
+        `<a class="btn ${c.primary ? 'btn-primary' : ''}" href="${c.url}">${c.title}</a>`
+      ).join('');
+    }
+
+    function renderTable(manifest) {
+      const rows = (manifest.assets || [])
+        .map(a => ({ ...a, meta: classifyAsset(a.name) }))
+        .filter(a => activeFilter === 'all' || a.meta.platform === activeFilter)
+        .sort((a, b) => a.meta.order - b.meta.order);
+
+      const tbody = document.getElementById('assetRows');
+      tbody.innerHTML = rows.map(r => {
+        const shortHash = r.sha256 ? `${r.sha256.slice(0, 12)}...${r.sha256.slice(-8)}` : '-';
+        return `<tr>
+          <td><strong>${r.meta.label}</strong><span class="pkg-desc">${r.meta.desc}</span></td>
+          <td class="pkg-name">${r.name}</td>
+          <td>${fmtSize(r.size)}</td>
+          <td class="hash-cell hide-sm" title="${r.sha256 || ''}">${shortHash}</td>
+          <td>
+            <div class="actions">
+              ${r.sha256 ? `<button class="btn btn-sm" data-copy="${r.sha256}">复制 SHA-256</button>` : ''}
+              <a class="btn btn-primary btn-sm" href="${r.url}">直接下载</a>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+
+      tbody.querySelectorAll('button[data-copy]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(btn.getAttribute('data-copy'));
+            const old = btn.textContent;
+            btn.textContent = '已复制';
+            setTimeout(() => { btn.textContent = old; }, 1400);
+          } catch {}
+        });
+      });
+    }
+
+    document.getElementById('platformTabs').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-filter]');
+      if (!btn) return;
+      activeFilter = btn.getAttribute('data-filter');
+      document.querySelectorAll('#platformTabs .tab').forEach(t => t.classList.toggle('active', t === btn));
+      renderTable(currentManifest);
+    });
+
+    renderHero(currentManifest);
+    renderTable(currentManifest);
+
+    fetch('./releases-manifest.json', { cache: 'no-store' })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (data && Array.isArray(data.assets) && data.assets.length > 0) {
+          currentManifest = data;
+          renderHero(currentManifest);
+          renderTable(currentManifest);
+        }
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>

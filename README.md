@@ -1,17 +1,18 @@
 # AIGoodFriend Releases
 
 Official public binary distribution channel for **AIGoodFriend Workstation & Cross-Platform Fleet Agent**.
-This repository hosts compiled installers and portable packages only (no server or proprietary source code).
+This repository hosts compiled installers and portable packages only (zero proprietary or server source code).
+
+## Pure Branded Download Portal (Recommended)
+
+**Direct Web Portal (No GitHub UI clutter)**: https://sunnyxorange.github.io/AIGoodFriend-Releases/
+
+> [!NOTE]
+> All Release tags (`client-v*`) target the isolated `binaries-only` branch containing **only a single `NOTICE.txt` file**. GitHub's platform-mandated `Source code (zip)` / `(tar.gz)` links contain zero application code.
 
 ## Latest Release (`client-v1.6.0`) Direct Downloads
 
 Release Page: https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/tag/client-v1.6.0
-
-> **What's New in `v1.6.0`**
-> - **Unified Versioning**: Every installer, portable archive, UI header, and `agf --version` displays `v1.6.0`.
-> - **Smart `< 20 KB` Online Bootstrapper**: `AIGoodFriend-WebSetup-x64-v1.6.0.exe` (17.0 KiB) auto-probes local proxy ports, supports direct & system proxy fallback, verifies SHA-256, and consumes filename-embedded tokens (`[AGFP-...]`, `[AGF1...]`, `[AGFL1...]`).
-> - **Slimmer Offline Installers (~44% Smaller on Windows)**: Unbundles the 42 MiB `sing-box` binary and unused Chromium graphics/locale bloat (`AIGoodFriend-Setup-x64-v1.6.0.exe` reduced from 184.20 MiB to 102.98 MiB). Defaults to the built-in zero-binary Node dual-hop tunnel (with domestic CN CIDR direct routing), while supporting on-demand verified `sing-box` installation via UI or `agf engine install-singbox`.
-> - **Dual-Mode Activation**: Supports both **Cloud Token (`AGF1.`)** and **Zero-Cloud Offline Direct Token (`AGFL1.`)** + manual SOCKS5 with automatic cloud-outage failover.
 
 | Platform | Package | Size | Download |
 | --- | --- | --- | --- |
@@ -31,16 +32,8 @@ Release Page: https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/tag
 ## Quick Start (Headless CLI)
 
 ```bash
-# Check installed version:
 agf --version
-
-# Activate Dual-Mode token (AGFL1 offline / AGF1 cloud / AGFP fleet pairing) and register OS daemon:
 agf bootstrap <AGFL1...|AGF1...|AGFP-...> [--cloud-url https://your-cloud-endpoint]
-
-# Check tunnel engine status or install optional sing-box TUN engine on demand:
 agf engine status
 agf engine install-singbox
-
-# Check daemon service status:
-agf service status
 ```
