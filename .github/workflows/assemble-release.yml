@@ -28,6 +28,12 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $ver = $env:TAG -replace '^client-v', ''
+          $existing = @(gh release view $env:TAG --repo $env:GITHUB_REPOSITORY --json assets --jq '.assets[].name' 2>$null)
+          $needed = @("AIGoodFriend-WebSetup-x64-v$ver.exe", "AIGoodFriend-Setup-x64-v$ver.exe", "AIGoodFriend-Windows-x64-v$ver.zip")
+          if (($needed | Where-Object { $existing -notcontains $_ }).Count -eq 0) {
+            Write-Output "Windows assets already present on release; skipping rebuild."
+            exit 0
+          }
           $work = Join-Path $env:RUNNER_TEMP 'agf-win-work'
           $payload = Join-Path $env:RUNNER_TEMP 'agf-payload'
           $out = Join-Path $env:RUNNER_TEMP 'agf-win-out'
@@ -74,6 +80,14 @@ jobs:
         run: |
           set -euo pipefail
           VER="${TAG#client-v}"
+          EXISTING=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null || true)
+          if grep -Fxq "AIGoodFriend-macOS-arm64-v${VER}.dmg" <<<"$EXISTING" \
+            && grep -Fxq "AIGoodFriend-macOS-arm64-v${VER}.zip" <<<"$EXISTING" \
+            && grep -Fxq "AIGoodFriend-macOS-x64-v${VER}.dmg" <<<"$EXISTING" \
+            && grep -Fxq "AIGoodFriend-macOS-x64-v${VER}.zip" <<<"$EXISTING"; then
+            echo "macOS assets already present on release; skipping rebuild."
+            exit 0
+          fi
           PAYLOAD="$RUNNER_TEMP/agf-payload"
           OUT="$RUNNER_TEMP/agf-mac-out"
           rm -rf "$PAYLOAD" "$OUT"
@@ -84,6 +98,7 @@ jobs:
           cp -r "$PAYLOAD/resources" "$PAYLOAD/app/resources"
           mkdir -p "$PAYLOAD/app/resources/rules"
           cp "$PAYLOAD/electron-builder.yml" "$PAYLOAD/app/electron-builder.yml"
+          node -e "const fs=require('fs'),p=process.argv[1],j=JSON.parse(fs.readFileSync(p,'utf8')); j.repository='https://github.com/'+process.env.GITHUB_REPOSITORY; fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n');" "$PAYLOAD/app/package.json"
 
           ELECTRON_VER=$(node -e "const fs=require('fs'),p='$PAYLOAD/build-meta.json'; console.log(fs.existsSync(p)?JSON.parse(fs.readFileSync(p,'utf8')).electronVersion||'35.7.5':'35.7.5')")
           cd "$PAYLOAD/app"
@@ -116,6 +131,14 @@ jobs:
         run: |
           set -euo pipefail
           VER="${TAG#client-v}"
+          EXISTING=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null || true)
+          if grep -Fxq "AIGoodFriend-Linux-x86_64-v${VER}.AppImage" <<<"$EXISTING" \
+            && grep -Fxq "AIGoodFriend-Linux-amd64-v${VER}.deb" <<<"$EXISTING" \
+            && grep -Fxq "AIGoodFriend-Linux-x64-v${VER}.tar.gz" <<<"$EXISTING" \
+            && grep -Fxq "AIGoodFriend-Linux-arm64-v${VER}.tar.gz" <<<"$EXISTING"; then
+            echo "Linux assets already present on release; skipping rebuild."
+            exit 0
+          fi
           PAYLOAD="$RUNNER_TEMP/agf-payload"
           OUT="$RUNNER_TEMP/agf-linux-out"
           rm -rf "$PAYLOAD" "$OUT"
@@ -126,6 +149,7 @@ jobs:
           cp -r "$PAYLOAD/resources" "$PAYLOAD/app/resources"
           mkdir -p "$PAYLOAD/app/resources/rules"
           cp "$PAYLOAD/electron-builder.yml" "$PAYLOAD/app/electron-builder.yml"
+          node -e "const fs=require('fs'),p=process.argv[1],j=JSON.parse(fs.readFileSync(p,'utf8')); j.repository='https://github.com/'+process.env.GITHUB_REPOSITORY; fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n');" "$PAYLOAD/app/package.json"
 
           ELECTRON_VER=$(node -e "const fs=require('fs'),p='$PAYLOAD/build-meta.json'; console.log(fs.existsSync(p)?JSON.parse(fs.readFileSync(p,'utf8')).electronVersion||'35.7.5':'35.7.5')")
           cd "$PAYLOAD/app"
