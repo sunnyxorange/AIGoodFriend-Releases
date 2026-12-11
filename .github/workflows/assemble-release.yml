@@ -71,12 +71,39 @@ jobs:
         with:
           node-version: 22
 
-      - name: Assemble macOS arm64 & x64 (DMG + ZIP)
+      - name: Optional Apple Developer ID certificate import
+        shell: bash
+        env:
+          APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGN_IDENTITY: ${{ secrets.APPLE_SIGN_IDENTITY }}
+        run: |
+          set -euo pipefail
+          if [ -n "${APPLE_CERTIFICATE_BASE64:-}" ] && [ -n "${APPLE_CERTIFICATE_PASSWORD:-}" ]; then
+            CERT_PATH="$RUNNER_TEMP/apple-cert.p12"
+            KEYCHAIN_PATH="$RUNNER_TEMP/build.keychain-db"
+            KEYCHAIN_PASS="agf-ci-keychain-$(date +%s)"
+            printf '%s' "$APPLE_CERTIFICATE_BASE64" | base64 --decode > "$CERT_PATH"
+            security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+            security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+            security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+            security import "$CERT_PATH" -P "$APPLE_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+            security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+            security list-keychain -d user -s "$KEYCHAIN_PATH" $(security list-keychains -d user | tr -d '"')
+            echo "Imported Apple Developer ID certificate into temporary keychain."
+          else
+            echo "No Apple Developer ID certificate configured; proceeding with bottom-up ad-hoc codesign."
+          fi
+
+      - name: Assemble & verify macOS arm64 & x64 (DMG + ZIP)
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.tag }}
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          APPLE_SIGN_IDENTITY: ${{ secrets.APPLE_SIGN_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           set -euo pipefail
           VER="${TAG#client-v}"
@@ -95,15 +122,12 @@ jobs:
 
           gh release download "$TAG" -p "agf-stage-payload-${VER}.zip" -D "$RUNNER_TEMP" --repo "$GITHUB_REPOSITORY" --clobber
           unzip -q "$RUNNER_TEMP/agf-stage-payload-${VER}.zip" -d "$PAYLOAD"
-          cp -r "$PAYLOAD/resources" "$PAYLOAD/app/resources"
-          mkdir -p "$PAYLOAD/app/resources/rules"
-          cp "$PAYLOAD/electron-builder.yml" "$PAYLOAD/app/electron-builder.yml"
-          node -e "const fs=require('fs'),p=process.argv[1],j=JSON.parse(fs.readFileSync(p,'utf8')); j.repository='https://github.com/'+process.env.GITHUB_REPOSITORY; fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n');" "$PAYLOAD/app/package.json"
 
-          ELECTRON_VER=$(node -e "const fs=require('fs'),p='$PAYLOAD/build-meta.json'; console.log(fs.existsSync(p)?JSON.parse(fs.readFileSync(p,'utf8')).electronVersion||'35.7.5':'35.7.5')")
-          cd "$PAYLOAD/app"
-          npx --yes electron-builder@26.0.12 --config electron-builder.yml --mac --arm64 "-c.electronVersion=${ELECTRON_VER}" "-c.directories.output=${OUT}" -c.npmRebuild=false -p never
-          npx --yes electron-builder@26.0.12 --config electron-builder.yml --mac --x64 "-c.electronVersion=${ELECTRON_VER}" "-c.directories.output=${OUT}" -c.npmRebuild=false -p never
+          node "$PAYLOAD/mac-pack/assemble-mac.mjs" \
+            --payload-dir "$PAYLOAD" \
+            --out-dir "$OUT" \
+            --version "$VER" \
+            --public-repo "$GITHUB_REPOSITORY"
 
           ls -lh "$OUT"
           gh release upload "$TAG" "$OUT"/*.dmg "$OUT"/*macOS*.zip --repo "$GITHUB_REPOSITORY" --clobber
@@ -295,6 +319,8 @@ jobs:
               `**纯净直连下载门户（推荐客户直接打开，无底部 \`Source code\` 干扰）**：${portalUrl}`,
               '',
               '> **下载提示**：请在下方 **Assets** 列表中选择对应操作系统的安装包下载（Windows 推荐 `< 80 KiB` 的 `WebSetup` 在线安装器或 `Setup` 离线完整包）。',
+              `> **macOS 零弹窗一键安装（自动匹配 M1-M4 / Intel 并校验 SHA-256，不触发 Chrome 隔离标记）**：\`curl -fsSL ${portalUrl}install-mac.sh | bash\``,
+              '> 若通过浏览器下载 `.dmg` 后出现“已损坏”或隔离提示：可右键打开镜像内的 `首次安装与打开` 脚本，或在终端执行 `xattr -cr /Applications/AIGoodFriend.app`。',
               '> 列表最底部的 `Source code (zip)` / `Source code (tar.gz)` 为 GitHub 平台强制自动生成的空说明包，内容已隔离为仅含 1 份 `NOTICE.txt` 声明文件，**不含任何程序或业务源码**。',
               '',
               '### 文件清单与 SHA-256 校验',

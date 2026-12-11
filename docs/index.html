@@ -261,6 +261,50 @@
       font-size: 12.5px;
       overflow-x: auto;
     }
+    .mac-guide {
+      margin-top: 18px;
+      background: rgba(11, 15, 23, 0.58);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: none;
+    }
+    .mac-guide.visible { display: block; }
+    .mac-guide-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .mac-guide-head strong {
+      font-size: 14px;
+      color: #dbeafe;
+    }
+    .mac-guide p {
+      margin: 4px 0 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .cmd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #090d14;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+    .cmd-row code {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #e2e8f0;
+      word-break: break-all;
+    }
     footer {
       margin-top: 28px;
       text-align: center;
@@ -296,6 +340,22 @@
         </div>
       </div>
       <div class="cta-row" id="heroCtas"></div>
+      <div class="mac-guide" id="macInstallGuide">
+        <div class="mac-guide-head">
+          <strong>macOS 零弹窗一键安装与 DMG 隔离解除指南</strong>
+          <span style="font-size:12px;color:#93c5fd">推荐优先使用终端命令行，跳过 Chrome 下载隔离标记</span>
+        </div>
+        <p>方式一（推荐）：在“终端”中粘贴并运行下方命令，自动识别 Apple Silicon (M1-M4) / Intel、校验 SHA-256 与签名并直接安装到 /Applications：</p>
+        <div class="cmd-row">
+          <code id="macOneLineCmd">curl -fsSL https://sunnyxorange.github.io/AIGoodFriend-Releases/install-mac.sh | bash</code>
+          <button class="btn btn-primary btn-sm" type="button" data-copy-el="macOneLineCmd">复制一键安装命令</button>
+        </div>
+        <p style="margin-top:12px">方式二（浏览器下载 .dmg 后如提示“已损坏，无法打开”）：打开镜像内的“首次安装与打开”脚本，或在拖入 /Applications 后执行：</p>
+        <div class="cmd-row">
+          <code id="macQuarantineCmd">xattr -cr /Applications/AIGoodFriend.app</code>
+          <button class="btn btn-sm" type="button" data-copy-el="macQuarantineCmd">复制隔离修复命令</button>
+        </div>
+      </div>
       <div class="highlights">
         <div class="hi-item">
           <strong>极速在线安装器 (&lt; 80 KiB)</strong>
@@ -337,9 +397,10 @@
 
     <section class="cli-box">
       <h3>无头服务器 / 开发者快速接入 (CLI)</h3>
-      <span style="font-size:13px;color:var(--muted)">适用于 Linux VPS、macOS 终端或无桌面自动化节点：下载下方 AIGoodFriend-CLI-Portable 压缩包解压运行即可。</span>
+      <span style="font-size:13px;color:var(--muted)">适用于 Linux VPS、macOS 终端或无桌面自动化节点：下载下方 AIGoodFriend-CLI-Portable 压缩包解压运行，支持国内账号扫码/验证码快捷登录与 AGFB 引导令牌。</span>
       <pre>agf --version
-agf bootstrap &lt;AGFL1...|AGF1...|AGFP-...&gt;
+agf login --device
+agf bootstrap &lt;AGFB-...|AGFL1...|AGF1...|AGFP-...&gt;
 agf engine status
 agf engine install-singbox</pre>
     </section>
@@ -373,10 +434,10 @@ agf engine install-singbox</pre>
       if (name.includes('WebSetup')) return { platform: 'windows', label: 'Windows x64 极速在线安装器', desc: '体积最小，自动识别代理与文件名预绑定令牌', order: 1 };
       if (name.includes('Setup-x64')) return { platform: 'windows', label: 'Windows x64 离线完整包', desc: '单文件自动解压安装，适合无外网环境', order: 2 };
       if (name.includes('Windows-x64')) return { platform: 'windows', label: 'Windows x64 绿色便携版', desc: '解压即用，免安装', order: 3 };
-      if (name.includes('macOS-arm64') && name.endsWith('.dmg')) return { platform: 'macos', label: 'macOS Apple Silicon (M1-M4)', desc: 'DMG 标准镜像安装包', order: 4 };
-      if (name.includes('macOS-arm64') && name.endsWith('.zip')) return { platform: 'macos', label: 'macOS Apple Silicon 压缩包', desc: 'ZIP 免挂载压缩包', order: 5 };
-      if (name.includes('macOS-x64') && name.endsWith('.dmg')) return { platform: 'macos', label: 'macOS Intel (x64)', desc: 'DMG 标准镜像安装包', order: 6 };
-      if (name.includes('macOS-x64') && name.endsWith('.zip')) return { platform: 'macos', label: 'macOS Intel 压缩包', desc: 'ZIP 免挂载压缩包', order: 7 };
+      if (name.includes('macOS-arm64') && name.endsWith('.dmg')) return { platform: 'macos', label: 'macOS Apple Silicon (M1-M4)', desc: '自底向上完整重签，附首次安装脚本（或用上方终端一键命令免隔离）', order: 4 };
+      if (name.includes('macOS-arm64') && name.endsWith('.zip')) return { platform: 'macos', label: 'macOS Apple Silicon 压缩包', desc: 'ZIP 免挂载压缩包（供 install-mac.sh 自动校验下载）', order: 5 };
+      if (name.includes('macOS-x64') && name.endsWith('.dmg')) return { platform: 'macos', label: 'macOS Intel (x64)', desc: '自底向上完整重签，附首次安装脚本', order: 6 };
+      if (name.includes('macOS-x64') && name.endsWith('.zip')) return { platform: 'macos', label: 'macOS Intel 压缩包', desc: 'ZIP 免挂载压缩包（供 install-mac.sh 自动校验下载）', order: 7 };
       if (name.endsWith('.AppImage')) return { platform: 'linux', label: 'Linux x86_64 AppImage', desc: '主流桌面发行版通用单文件', order: 8 };
       if (name.endsWith('.deb')) return { platform: 'linux', label: 'Linux amd64 (.deb)', desc: 'Ubuntu / Debian 官方安装包', order: 9 };
       if (name.includes('Linux-x64') && name.endsWith('.tar.gz')) return { platform: 'linux', label: 'Linux x64 归档包', desc: 'tar.gz 便携包', order: 10 };
@@ -427,11 +488,19 @@ agf engine install-singbox</pre>
         if (setup) ctas.push({ title: `离线完整安装包 Setup (${fmtSize(setup.size)})`, url: setup.url, primary: false });
       }
 
-      document.getElementById('versionPill').textContent = `最新版本 v${manifest.version || '1.6.0'}`;
-      document.getElementById('heroTitle').textContent = `下载 AIGoodFriend v${manifest.version || '1.6.0'}（已识别当前系统：${osLabel}）`;
+      document.getElementById('versionPill').textContent = `最新版本 v${manifest.version || '2.9.6'}`;
+      document.getElementById('heroTitle').textContent = `下载 AIGoodFriend v${manifest.version || '2.9.6'}（已识别当前系统：${osLabel}）`;
       document.getElementById('heroCtas').innerHTML = ctas.map(c =>
         `<a class="btn ${c.primary ? 'btn-primary' : ''}" href="${c.url}">${c.title}</a>`
       ).join('');
+      syncMacGuideVisibility();
+    }
+
+    function syncMacGuideVisibility() {
+      const guide = document.getElementById('macInstallGuide');
+      if (!guide) return;
+      const show = detectOS() === 'macos' || activeFilter === 'macos' || activeFilter === 'all';
+      guide.classList.toggle('visible', show);
     }
 
     function renderTable(manifest) {
@@ -474,7 +543,21 @@ agf engine install-singbox</pre>
       if (!btn) return;
       activeFilter = btn.getAttribute('data-filter');
       document.querySelectorAll('#platformTabs .tab').forEach(t => t.classList.toggle('active', t === btn));
+      syncMacGuideVisibility();
       renderTable(currentManifest);
+    });
+
+    document.querySelectorAll('button[data-copy-el]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const target = document.getElementById(btn.getAttribute('data-copy-el'));
+        if (!target) return;
+        try {
+          await navigator.clipboard.writeText(target.textContent.trim());
+          const old = btn.textContent;
+          btn.textContent = '已复制';
+          setTimeout(() => { btn.textContent = old; }, 1400);
+        } catch {}
+      });
     });
 
     renderHero(currentManifest);
