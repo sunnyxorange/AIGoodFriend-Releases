@@ -96,10 +96,12 @@ if [ -w "$INSTALL_DIR" ]; then
   rm -rf "$APP_DST"
   ditto "$APP_SRC" "$APP_DST"
   xattr -cr "$APP_DST" || true
+  touch "$APP_DST" || true
 else
   sudo rm -rf "$APP_DST"
   sudo ditto "$APP_SRC" "$APP_DST"
   sudo xattr -cr "$APP_DST" || true
+  sudo touch "$APP_DST" || true
 fi
 codesign --verify --deep --strict "$APP_DST"
 
