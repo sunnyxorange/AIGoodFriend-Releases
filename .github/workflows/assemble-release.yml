@@ -94,7 +94,10 @@ jobs:
             security list-keychain -d user -s "$KEYCHAIN_PATH" $(security list-keychains -d user | tr -d '"')
             echo "Imported Apple Developer ID certificate into temporary keychain."
           else
-            echo "No Apple Developer ID certificate configured; proceeding with bottom-up ad-hoc codesign."
+            echo "::error::APPLE_CERTIFICATE_BASE64 / APPLE_CERTIFICATE_PASSWORD are required for public macOS releases."
+            echo "Ad-hoc codesign is rejected by Gatekeeper on real downloads (quarantine → 'Apple无法验证'/已损坏)."
+            echo "Configure Developer ID Application cert + notarytool secrets, then re-run assemble."
+            exit 1
           fi
 
       - name: Assemble & verify macOS arm64 & x64 (DMG + ZIP)
@@ -108,6 +111,10 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           set -euo pipefail
+          if [ -z "${APPLE_SIGN_IDENTITY:-}" ] || [ -z "${APPLE_ID:-}" ] || [ -z "${APPLE_APP_SPECIFIC_PASSWORD:-}" ] || [ -z "${APPLE_TEAM_ID:-}" ]; then
+            echo "::error::Missing Apple signing/notarization secrets (APPLE_SIGN_IDENTITY, APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID)."
+            exit 1
+          fi
           VER="${TAG#client-v}"
           EXISTING=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null || true)
           if grep -Fxq "AIGoodFriend-macOS-arm64-v${VER}.dmg" <<<"$EXISTING" \
