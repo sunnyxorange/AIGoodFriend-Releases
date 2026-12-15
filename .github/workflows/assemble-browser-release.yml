@@ -1,0 +1,309 @@
+name: Assemble Sanitized AIGoodFriend Browser Releases
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (e.g. browser-v1.0.0) holding agf-browser-stage-payload-<version>.zip
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: assemble-browser-${{ inputs.tag }}
+  cancel-in-progress: false
+
+env:
+  FP_CHROMIUM_REPO: adryfish/fingerprint-chromium
+  FP_CHROMIUM_TAG: '150.0.7871.186'
+  FP_WIN_X64_ASSET: 'ungoogled-chromium_150.0.7871.186-1.1_windows_x64.zip'
+  UC_MACOS_REPO: ungoogled-software/ungoogled-chromium-macos
+  UC_MACOS_TAG: '159.0.8154.58-1.1'
+  MIN_KERNEL_BYTES: '104857600'
+  MIN_ARTIFACT_BYTES: '83886080'
+
+jobs:
+  assemble-windows:
+    name: Assemble & verify Windows Setup (x64)
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Assemble & smoke-test Windows Setup .exe
+        run: |
+          set -euo pipefail
+          VER="${TAG#browser-v}"
+          WORK="$RUNNER_TEMP/agf-browser-win-work"
+          PAYLOAD="$WORK/payload"
+          STAGE="$WORK/stage"
+          OUT="$WORK/out"
+          rm -rf "$WORK"
+          mkdir -p "$PAYLOAD" "$STAGE" "$OUT"
+
+          gh release download "$TAG" -p "agf-browser-stage-payload-${VER}.zip" -D "$WORK" --repo "$GITHUB_REPOSITORY" --clobber
+          7z x -y "-o$PAYLOAD" "$WORK/agf-browser-stage-payload-${VER}.zip" >/dev/null
+
+          cp "$PAYLOAD/bin/windows-amd64/AIGoodFriend Browser.exe" "$STAGE/AIGoodFriend Browser.exe"
+          node --input-type=module -e "
+            import { readFileSync } from 'node:fs'
+            import { parsePeRsrcSummary } from '$PAYLOAD/scripts/build-windows-syso.mjs'.replace(/\\\\/g, '/')
+          " >/dev/null 2>&1 || true
+
+          bash "$PAYLOAD/scripts/package-release.sh" --fetch-asset \
+            "$FP_CHROMIUM_REPO" "$FP_CHROMIUM_TAG" "$FP_WIN_X64_ASSET" \
+            "$WORK/kernel-win.zip" "$MIN_KERNEL_BYTES"
+
+          mkdir -p "$WORK/kernel-win"
+          7z x -y "-o$WORK/kernel-win" "$WORK/kernel-win.zip" >/dev/null
+          CHROME="$(find "$WORK/kernel-win" -maxdepth 3 -type f -name chrome.exe -print -quit)"
+          if [[ -z "$CHROME" ]]; then
+            echo "::error::chrome.exe not found inside extracted kernel archive"
+            exit 1
+          fi
+          mkdir -p "$STAGE/kernels/fingerprint-chromium"
+          cp -a "$(dirname "$CHROME")/." "$STAGE/kernels/fingerprint-chromium/"
+          find "$STAGE" \( -name '*.bat' -o -name '*.cmd' -o -name '*.command' \) -print -delete
+          printf '{"kind":"fingerprint-chromium","fingerprintFlags":true,"source":"%s","version":"%s"}\n' \
+            "$FP_CHROMIUM_REPO" "$FP_CHROMIUM_TAG" > "$STAGE/kernels/fingerprint-chromium/kernel-meta.json"
+
+          echo "=== Staged --self-test-bundled-kernel ==="
+          "$STAGE/AIGoodFriend Browser.exe" --self-test-bundled-kernel --data-dir "$WORK/smoke-data-1"
+
+          echo "=== Building Brand v11 GUI Setup .exe ==="
+          SETUP="$OUT/AIGoodFriend-Browser-Setup-x64-v${VER}.exe"
+          node "$PAYLOAD/scripts/build-win-setup-exe.mjs" \
+            --stage "$STAGE" \
+            --version "$VER" \
+            --icon "$PAYLOAD/resources/icons/icon.ico" \
+            --out "$SETUP"
+
+          OUT_VERIFY="$("$SETUP" --verify-sfx)"
+          echo "$OUT_VERIFY"
+          echo "$OUT_VERIFY" | grep -q '^SFX_OK'
+          SIZE="$(stat -c %s "$SETUP")"
+          echo "Setup size: $SIZE bytes"
+          if (( SIZE < MIN_KERNEL_BYTES )); then
+            echo "::error::Setup .exe too small ($SIZE < $MIN_KERNEL_BYTES)"
+            exit 1
+          fi
+
+          echo "=== Real silent installation smoke test ==="
+          INSTALL_SMOKE="$WORK/install-smoke"
+          "$SETUP" --silent --no-launch --install-dir "$INSTALL_SMOKE"
+          test -f "$INSTALL_SMOKE/AIGoodFriend Browser.exe"
+          test -f "$INSTALL_SMOKE/Uninstall.exe"
+          test -f "$INSTALL_SMOKE/kernels/fingerprint-chromium/chrome.exe"
+          BAD_SCRIPTS="$(find "$INSTALL_SMOKE" \( -name '*.bat' -o -name '*.cmd' -o -name '*.command' \) | wc -l)"
+          if [[ "$BAD_SCRIPTS" -ne 0 ]]; then
+            echo "::error::Forbidden batch scripts found in installed tree!"
+            exit 1
+          fi
+          "$INSTALL_SMOKE/AIGoodFriend Browser.exe" --self-test-bundled-kernel --data-dir "$WORK/smoke-data-2"
+
+          gh release upload "$TAG" "$SETUP" --repo "$GITHUB_REPOSITORY" --clobber
+
+  assemble-macos:
+    name: Assemble & verify macOS ${{ matrix.label }} (.dmg)
+    runs-on: macos-15
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            label: arm64
+            dmg_suffix: arm64-macos
+          - arch: amd64
+            label: x64
+            dmg_suffix: x86_64-macos
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Download & assemble macOS ${{ matrix.label }} .dmg
+        run: |
+          set -euo pipefail
+          VER="${TAG#browser-v}"
+          WORK="$RUNNER_TEMP/agf-browser-mac-${{ matrix.label }}"
+          PAYLOAD="$WORK/payload"
+          OUT="$WORK/out"
+          rm -rf "$WORK"
+          mkdir -p "$PAYLOAD" "$OUT"
+
+          gh release download "$TAG" -p "agf-browser-stage-payload-${VER}.zip" -D "$WORK" --repo "$GITHUB_REPOSITORY" --clobber
+          unzip -q "$WORK/agf-browser-stage-payload-${VER}.zip" -d "$PAYLOAD"
+          chmod +x "$PAYLOAD/bin/darwin-${{ matrix.arch }}/agf-browser" "$PAYLOAD/scripts/"*.sh
+
+          bash "$PAYLOAD/scripts/package-release.sh" --fetch-asset \
+            "$UC_MACOS_REPO" "$UC_MACOS_TAG" "*_${{ matrix.dmg_suffix }}.dmg" \
+            "$WORK/chromium.dmg" "$MIN_KERNEL_BYTES"
+
+          DMG="$OUT/AIGoodFriend-Browser-macOS-${{ matrix.label }}-v${VER}.dmg"
+          bash "$PAYLOAD/scripts/build-macos-dmg.sh" \
+            "$VER" "${{ matrix.arch }}" \
+            "$PAYLOAD/bin/darwin-${{ matrix.arch }}/agf-browser" \
+            "$WORK/chromium.dmg" "$DMG"
+
+          SIZE="$(stat -f %z "$DMG")"
+          echo "DMG size: $SIZE bytes"
+          if (( SIZE < MIN_KERNEL_BYTES )); then
+            echo "::error::DMG too small ($SIZE < $MIN_KERNEL_BYTES)"
+            exit 1
+          fi
+
+          gh release upload "$TAG" "$DMG" --repo "$GITHUB_REPOSITORY" --clobber
+
+  assemble-linux:
+    name: Assemble & verify Linux ${{ matrix.arch }} (.tar.gz)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            goarch: amd64
+            kernel_repo: adryfish/fingerprint-chromium
+            kernel_tag: '150.0.7871.186'
+            kernel_asset: 'ungoogled-chromium-150.0.7871.186-1-x86_64_linux.tar.xz'
+            kernel_flags: 'true'
+          - arch: arm64
+            goarch: arm64
+            kernel_repo: ungoogled-software/ungoogled-chromium-portablelinux
+            kernel_tag: '159.0.8154.58-2'
+            kernel_asset: 'ungoogled-chromium-159.0.8154.58-1-arm64_linux.tar.xz'
+            kernel_flags: 'false'
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Assemble Linux ${{ matrix.arch }} bundle
+        run: |
+          set -euo pipefail
+          VER="${TAG#browser-v}"
+          WORK="$RUNNER_TEMP/agf-browser-linux-${{ matrix.arch }}"
+          PAYLOAD="$WORK/payload"
+          OUT="$WORK/out"
+          rm -rf "$WORK"
+          mkdir -p "$PAYLOAD" "$OUT"
+
+          gh release download "$TAG" -p "agf-browser-stage-payload-${VER}.zip" -D "$WORK" --repo "$GITHUB_REPOSITORY" --clobber
+          unzip -q "$WORK/agf-browser-stage-payload-${VER}.zip" -d "$PAYLOAD"
+          chmod +x "$PAYLOAD/bin/linux-${{ matrix.goarch }}/agf-browser" "$PAYLOAD/scripts/"*.sh
+
+          bash "$PAYLOAD/scripts/package-release.sh" --fetch-asset \
+            "${{ matrix.kernel_repo }}" "${{ matrix.kernel_tag }}" "${{ matrix.kernel_asset }}" \
+            "$WORK/kernel.tar.xz" "$MIN_KERNEL_BYTES"
+
+          TGZ="$OUT/AIGoodFriend-Browser-Linux-${{ matrix.arch }}-v${VER}.tar.gz"
+          KERNEL_SOURCE="${{ matrix.kernel_repo }}" KERNEL_FINGERPRINT_FLAGS="${{ matrix.kernel_flags }}" \
+            bash "$PAYLOAD/scripts/build-linux-bundle.sh" \
+            "$VER" "${{ matrix.arch }}" \
+            "$PAYLOAD/bin/linux-${{ matrix.goarch }}/agf-browser" \
+            "$WORK/kernel.tar.xz" "$TGZ"
+
+          SIZE="$(stat -c %s "$TGZ")"
+          echo "Bundle size: $SIZE bytes"
+          if (( SIZE < MIN_ARTIFACT_BYTES )); then
+            echo "::error::Linux tar.gz too small ($SIZE < $MIN_ARTIFACT_BYTES)"
+            exit 1
+          fi
+
+          gh release upload "$TAG" "$TGZ" --repo "$GITHUB_REPOSITORY" --clobber
+
+  finalize-browser-release:
+    name: Audit 5 standalone packages, publish manifest & update Pages
+    needs: [assemble-windows, assemble-macos, assemble-linux]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Checkout main branch (with binaries-only fetch)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify artifacts, clean stage payload, finalize release & update docs/browser-releases-manifest.json
+        run: |
+          set -euo pipefail
+          git fetch origin binaries-only:refs/remotes/origin/binaries-only
+          BIN_SHA="$(git rev-parse refs/remotes/origin/binaries-only)"
+          VER="${TAG#browser-v}"
+
+          WORK="$RUNNER_TEMP/agf-browser-finalize"
+          PAYLOAD="$WORK/payload"
+          RELEASE_DIR="$WORK/release"
+          rm -rf "$WORK"
+          mkdir -p "$PAYLOAD" "$RELEASE_DIR"
+
+          gh release download "$TAG" -p "agf-browser-stage-payload-${VER}.zip" -D "$WORK" --repo "$GITHUB_REPOSITORY" --clobber
+          unzip -q "$WORK/agf-browser-stage-payload-${VER}.zip" -d "$PAYLOAD"
+          chmod +x "$PAYLOAD/scripts/"*.sh
+
+          gh release download "$TAG" -p "AIGoodFriend-Browser-*" -D "$RELEASE_DIR" --repo "$GITHUB_REPOSITORY" --clobber
+          gh release delete-asset "$TAG" "agf-browser-stage-payload-${VER}.zip" --repo "$GITHUB_REPOSITORY" --yes || true
+
+          PUBLIC_REPO="$GITHUB_REPOSITORY" bash "$PAYLOAD/scripts/package-release.sh" --manifest "$VER" "$RELEASE_DIR"
+
+          gh release upload "$TAG" \
+            "$RELEASE_DIR/SHA256SUMS.txt" \
+            "$RELEASE_DIR/browser-releases-manifest.json" \
+            --repo "$GITHUB_REPOSITORY" --clobber
+
+          if gh api "repos/${GITHUB_REPOSITORY}/git/refs/tags/${TAG}" >/dev/null 2>&1; then
+            gh api --method PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/${TAG}" -f "sha=${BIN_SHA}" -F force=true
+          else
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/git/refs" -f "ref=refs/tags/${TAG}" -f "sha=${BIN_SHA}"
+          fi
+
+          gh release edit "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target binaries-only \
+            --prerelease=false \
+            --latest=false \
+            --title "AIGoodFriend Browser ${TAG}" \
+            --notes "AIGoodFriend Browser ${TAG} standalone releases with bundled unbranded Chromium kernels (official download portal: https://aihaopengyou.com/download#browser)."
+
+          mkdir -p docs
+          cp "$RELEASE_DIR/browser-releases-manifest.json" docs/browser-releases-manifest.json
+          if ! git diff --quiet docs/browser-releases-manifest.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add docs/browser-releases-manifest.json
+            git commit -m "chore: update Pages browser-releases-manifest.json for ${TAG}"
+            git push origin HEAD:main
+          fi
