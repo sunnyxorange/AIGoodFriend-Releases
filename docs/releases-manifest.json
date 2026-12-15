@@ -1,81 +1,81 @@
 {
   "product": "AIGoodFriend",
-  "tag": "client-v2.9.15",
-  "version": "2.9.15",
-  "publishedAt": "2026-12-15T12:35:43.378Z",
-  "releaseUrl": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/tag/client-v2.9.15",
+  "tag": "client-v2.9.16",
+  "version": "2.9.16",
+  "publishedAt": "2026-12-15T17:05:49.521Z",
+  "releaseUrl": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/tag/client-v2.9.16",
   "assets": [
     {
-      "name": "AIGoodFriend-WebSetup-x64-v2.9.15.exe",
+      "name": "AIGoodFriend-WebSetup-x64-v2.9.16.exe",
       "size": 80384,
-      "sha256": "8071413730f18532f282e3f8f89322c2b415180e4372f4bcbe9f51453a4c3fa3",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v2.9.15/AIGoodFriend-WebSetup-x64-v2.9.15.exe"
+      "sha256": "7d83db6ba56f05b40df0e2ea4593c162555d5c43632aa6c41170a7791f8a3ff9",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v2.9.16/AIGoodFriend-WebSetup-x64-v2.9.16.exe"
     },
     {
-      "name": "AIGoodFriend-Setup-x64-v2.9.15.exe",
-      "size": 136780885,
-      "sha256": "369f04be19330083925ad25601c8eb5efa7376c88b692befbcb9d114046f6c95",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v2.9.15/AIGoodFriend-Setup-x64-v2.9.15.exe"
+      "name": "AIGoodFriend-Setup-x64-v2.9.16.exe",
+      "size": 136795397,
+      "sha256": "78439776ca0aa6fecd419f63f025cb42f79bbfde9fbe1fae5fb610a0576be3c8",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v2.9.16/AIGoodFriend-Setup-x64-v2.9.16.exe"
     },
     {
-      "name": "AIGoodFriend-Windows-x64-v2.9.15.zip",
-      "size": 136705605,
-      "sha256": "bf57f68bb518ce14f44c3071f4e0867ecbb278a830c369950e03e889288138da",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v2.9.15/AIGoodFriend-Windows-x64-v2.9.15.zip"
+      "name": "AIGoodFriend-Windows-x64-v2.9.16.zip",
+      "size": 136720117,
+      "sha256": "7a910c01e0abbf40f53913fdc22617035c198e16853de16588d85788d8afadd2",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v2.9.16/AIGoodFriend-Windows-x64-v2.9.16.zip"
     },
     {
-      "name": "AIGoodFriend-macOS-arm64-v2.9.15.dmg",
-      "size": 152146554,
-      "sha256": "b502204b548e412ba3bcc129fd17d489c7ef0b1f39672d06a7ddf05d232f2dcb",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v2.9.15/AIGoodFriend-macOS-arm64-v2.9.15.dmg"
+      "name": "AIGoodFriend-macOS-arm64-v2.9.16.dmg",
+      "size": 152165854,
+      "sha256": "a1475b35b9350b6befd4ab2eeb11a470d837d8cdf0310ebd06989573c4a5f773",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v2.9.16/AIGoodFriend-macOS-arm64-v2.9.16.dmg"
     },
     {
-      "name": "AIGoodFriend-macOS-arm64-v2.9.15.zip",
-      "size": 136147049,
-      "sha256": "c2d7a8eab8088527ae6f0fff9c67e97e9743cef46238b43d1c670156416e6b8b",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v2.9.15/AIGoodFriend-macOS-arm64-v2.9.15.zip"
+      "name": "AIGoodFriend-macOS-arm64-v2.9.16.zip",
+      "size": 136161563,
+      "sha256": "80e834d98f15637dc4b0643ef73bf474e17a586493628bcfab9d6455bbf545ae",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v2.9.16/AIGoodFriend-macOS-arm64-v2.9.16.zip"
     },
     {
-      "name": "AIGoodFriend-macOS-x64-v2.9.15.dmg",
-      "size": 163338306,
-      "sha256": "44f984109c98dc47c0e468f2c17938e57d84909c8b70fad17216b35e63d30e02",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v2.9.15/AIGoodFriend-macOS-x64-v2.9.15.dmg"
+      "name": "AIGoodFriend-macOS-x64-v2.9.16.dmg",
+      "size": 162625679,
+      "sha256": "56176bbc0c9cb59e6651609e3ba6dd58d613da74c2df1a29e976cd7ae38b2cca",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v2.9.16/AIGoodFriend-macOS-x64-v2.9.16.dmg"
     },
     {
-      "name": "AIGoodFriend-macOS-x64-v2.9.15.zip",
-      "size": 145305157,
-      "sha256": "03833c8431d0a35e9d8d5ecf21822da34cbc932405bdd4a3f0bb0c21d59ec1c6",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v2.9.15/AIGoodFriend-macOS-x64-v2.9.15.zip"
+      "name": "AIGoodFriend-macOS-x64-v2.9.16.zip",
+      "size": 145319673,
+      "sha256": "d46c7e7633a5fd3821a5fb7a369299e5050f3ef1370d66c0262759ee5f5265d6",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v2.9.16/AIGoodFriend-macOS-x64-v2.9.16.zip"
     },
     {
-      "name": "AIGoodFriend-Linux-x86_64-v2.9.15.AppImage",
-      "size": 103028284,
-      "sha256": "0822ebf9128cb603fd7c3d9cb0439d753b4d060cca933015d96c5461933672be",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v2.9.15/AIGoodFriend-Linux-x86_64-v2.9.15.AppImage"
+      "name": "AIGoodFriend-Linux-x86_64-v2.9.16.AppImage",
+      "size": 103044844,
+      "sha256": "5c1c3c7570e6629453432fc090d2b6c4e6c12788d8088930368fbc5a92c2f0ec",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v2.9.16/AIGoodFriend-Linux-x86_64-v2.9.16.AppImage"
     },
     {
-      "name": "AIGoodFriend-Linux-amd64-v2.9.15.deb",
-      "size": 71876276,
-      "sha256": "1245222fd66443621b028d1fc7aca37e2e8a354c7c4be9f9b7d0b1b29af94cc2",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v2.9.15/AIGoodFriend-Linux-amd64-v2.9.15.deb"
+      "name": "AIGoodFriend-Linux-amd64-v2.9.16.deb",
+      "size": 71859732,
+      "sha256": "4b1109109d5a66cdd4b64ac06330bcf466c9e214b4df842ff1e67a618a81e380",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v2.9.16/AIGoodFriend-Linux-amd64-v2.9.16.deb"
     },
     {
-      "name": "AIGoodFriend-Linux-x64-v2.9.15.tar.gz",
-      "size": 97914139,
-      "sha256": "498ce1c0211ec2c87bd5b33565581fc32e1f083f2dd222a10285d4b3dce9062f",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v2.9.15/AIGoodFriend-Linux-x64-v2.9.15.tar.gz"
+      "name": "AIGoodFriend-Linux-x64-v2.9.16.tar.gz",
+      "size": 97928842,
+      "sha256": "081468ff4208018da6746bfdeb3f39c8237b4cf0883b365b5227341c0b6e70e6",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v2.9.16/AIGoodFriend-Linux-x64-v2.9.16.tar.gz"
     },
     {
-      "name": "AIGoodFriend-Linux-arm64-v2.9.15.tar.gz",
-      "size": 97911457,
-      "sha256": "00f44a9a1013e34f5a9ce4da74b3560fa287a90026ef1a38a6d87df9f83faa53",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v2.9.15/AIGoodFriend-Linux-arm64-v2.9.15.tar.gz"
+      "name": "AIGoodFriend-Linux-arm64-v2.9.16.tar.gz",
+      "size": 97926105,
+      "sha256": "c3f982149691cf5a6aab0aa3bdf875c4474cfccf33766fdcd3a9263541dc777a",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v2.9.16/AIGoodFriend-Linux-arm64-v2.9.16.tar.gz"
     },
     {
-      "name": "AIGoodFriend-CLI-Portable-v2.9.15.zip",
-      "size": 300160,
-      "sha256": "cf34e5aa7687a715c971dbe672d3cde8a0325be3b83bd4158d1993c43e48cf5b",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v2.9.15/AIGoodFriend-CLI-Portable-v2.9.15.zip"
+      "name": "AIGoodFriend-CLI-Portable-v2.9.16.zip",
+      "size": 307676,
+      "sha256": "cf6c41f1a843bebb8c358b44a439d0c6763998f5cf5e1a1bdcdee771379971a3",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/client-v2.9.16/AIGoodFriend-CLI-Portable-v2.9.16.zip"
     }
   ]
 }
