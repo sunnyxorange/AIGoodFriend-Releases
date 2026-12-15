@@ -1,39 +1,39 @@
 {
   "product": "AIGoodFriend-Browser",
-  "tag": "browser-v0.3.0",
-  "version": "0.3.0",
-  "publishedAt": "2026-12-15T12:21:54Z",
-  "releaseUrl": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/tag/browser-v0.3.0",
+  "tag": "browser-v0.3.1",
+  "version": "0.3.1",
+  "publishedAt": "2026-12-15T12:38:34Z",
+  "releaseUrl": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/tag/browser-v0.3.1",
   "assets": [
     {
-      "name": "AIGoodFriend-Browser-Windows-x64-v0.3.0.zip",
-      "size": 3699769,
-      "sha256": "7fc7193e6a0ba0c3dedc6ac8cb6b3471e0e522114dce045a1d016a6a1881eb93",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v0.3.0/AIGoodFriend-Browser-Windows-x64-v0.3.0.zip"
+      "name": "AIGoodFriend-Browser-Windows-x64-v0.3.1.zip",
+      "size": 3699963,
+      "sha256": "e3679cb5d9abf4aba61cd0403b16da01f5057e6f35a6c1175c7f554f4318686e",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v0.3.1/AIGoodFriend-Browser-Windows-x64-v0.3.1.zip"
     },
     {
-      "name": "AIGoodFriend-Browser-macOS-arm64-v0.3.0.zip",
-      "size": 3359701,
-      "sha256": "f7269959a172c7beea66cb6208a58c6396b6ff1be18bb1fda6ef845e2f09a87f",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v0.3.0/AIGoodFriend-Browser-macOS-arm64-v0.3.0.zip"
+      "name": "AIGoodFriend-Browser-macOS-arm64-v0.3.1.zip",
+      "size": 3360064,
+      "sha256": "5962984faf9218df02f52386ba00e41ee57da5fb8d846272b17e97ad3eda710b",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v0.3.1/AIGoodFriend-Browser-macOS-arm64-v0.3.1.zip"
     },
     {
-      "name": "AIGoodFriend-Browser-macOS-x64-v0.3.0.zip",
-      "size": 3658453,
-      "sha256": "38132ae2a8fcda3698d07b99107ee3956915a00395edb0c12c1e07fcc7863739",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v0.3.0/AIGoodFriend-Browser-macOS-x64-v0.3.0.zip"
+      "name": "AIGoodFriend-Browser-macOS-x64-v0.3.1.zip",
+      "size": 3658922,
+      "sha256": "0a39bba4c5e1e4205016f59d52a7b53826abf010f13977d4366b41b2dc9b927c",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v0.3.1/AIGoodFriend-Browser-macOS-x64-v0.3.1.zip"
     },
     {
-      "name": "AIGoodFriend-Browser-Linux-x64-v0.3.0.tar.gz",
-      "size": 3577746,
-      "sha256": "34a3fc40951c3f8c9c79edbfdef2ed36edec42719ef0c87e6e5d7b1ffd76ace9",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v0.3.0/AIGoodFriend-Browser-Linux-x64-v0.3.0.tar.gz"
+      "name": "AIGoodFriend-Browser-Linux-x64-v0.3.1.tar.gz",
+      "size": 3577908,
+      "sha256": "fcc651da2d4daa984abe31f08e70b78823e07bc8dfbbc01765d80e613eb4fe96",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v0.3.1/AIGoodFriend-Browser-Linux-x64-v0.3.1.tar.gz"
     },
     {
-      "name": "AIGoodFriend-Browser-Linux-arm64-v0.3.0.tar.gz",
-      "size": 3217478,
-      "sha256": "971eb08ed5603cca97b32cb55747b90868b9022e21a9c10fc850c2906bc919c0",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v0.3.0/AIGoodFriend-Browser-Linux-arm64-v0.3.0.tar.gz"
+      "name": "AIGoodFriend-Browser-Linux-arm64-v0.3.1.tar.gz",
+      "size": 3217653,
+      "sha256": "f11190a84ef385f7b7af956ed4b6fdf8dfa474d036be53cc37203f32dc3a4b03",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v0.3.1/AIGoodFriend-Browser-Linux-arm64-v0.3.1.tar.gz"
     }
   ]
 }
