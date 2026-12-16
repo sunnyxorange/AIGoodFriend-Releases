@@ -117,7 +117,73 @@ jobs:
           fi
           "$INSTALL_SMOKE/AIGoodFriend Browser.exe" --self-test-bundled-kernel --data-dir "$WORK/smoke-data-2"
 
-          gh release upload "$TAG" "$SETUP" --repo "$GITHUB_REPOSITORY" --clobber
+          echo "=== Building & Range-resume smoke-testing Brand v11 WebSetup .exe ==="
+          WEBSETUP="$OUT/AIGoodFriend-Browser-WebSetup-x64-v${VER}.exe"
+          node "$PAYLOAD/scripts/build-win-web-setup-exe.mjs" \
+            --setup "$SETUP" \
+            --version "$VER" \
+            --icon "$PAYLOAD/resources/icons/icon.ico" \
+            --out "$WEBSETUP"
+          OUT_WEB_VERIFY="$("$WEBSETUP" --verify-websetup)"
+          echo "$OUT_WEB_VERIFY"
+          echo "$OUT_WEB_VERIFY" | grep -q '^WEBSETUP_OK'
+
+          WEB_SMOKE_DIR="$WORK/websetup-install-smoke"
+          node --input-type=module -e '
+            import { createServer } from "node:http";
+            import { createReadStream, statSync } from "node:fs";
+            import { spawn } from "node:child_process";
+
+            const [setupPath, websetupPath, targetDir] = process.argv.slice(1);
+            const total = statSync(setupPath).size;
+            let hits = 0;
+
+            const srv = createServer((req, res) => {
+              hits++;
+              const range = req.headers.range || "";
+              if (hits === 1) {
+                const cut = Math.floor(total * 0.4);
+                res.writeHead(200, { "Content-Type": "application/octet-stream", "Content-Length": String(total), "Accept-Ranges": "bytes" });
+                const rs = createReadStream(setupPath, { start: 0, end: cut - 1 });
+                rs.pipe(res, { end: false });
+                rs.on("end", () => res.destroy());
+                return;
+              }
+              const m = /^bytes=(\d+)-$/u.exec(range);
+              if (m) {
+                const start = Number(m[1]);
+                res.writeHead(206, {
+                  "Content-Type": "application/octet-stream",
+                  "Content-Length": String(total - start),
+                  "Content-Range": `bytes ${start}-${total - 1}/${total}`,
+                  "Accept-Ranges": "bytes",
+                });
+                createReadStream(setupPath, { start }).pipe(res);
+              } else {
+                res.writeHead(200, { "Content-Type": "application/octet-stream", "Content-Length": String(total), "Accept-Ranges": "bytes" });
+                createReadStream(setupPath).pipe(res);
+              }
+            });
+
+            await new Promise(r => srv.listen(0, "127.0.0.1", r));
+            const port = srv.address().port;
+            const code = await new Promise((resolve, reject) => {
+              const p = spawn(websetupPath, ["--headless-install", targetDir, "--url", `http://127.0.0.1:${port}/Setup.exe`, "--no-launch"], { stdio: "inherit" });
+              p.on("error", reject);
+              p.on("exit", c => resolve(c));
+            });
+            srv.close();
+            if (code !== 0 || hits < 2) {
+              console.error(`WebSetup Range-resume smoke failed: exit=${code} hits=${hits}`);
+              process.exit(1);
+            }
+            console.log(`WebSetup Range-resume smoke OK (hits=${hits})`);
+          ' "$SETUP" "$WEBSETUP" "$WEB_SMOKE_DIR"
+          test -f "$WEB_SMOKE_DIR/AIGoodFriend Browser.exe"
+          test -f "$WEB_SMOKE_DIR/kernels/fingerprint-chromium/chrome.exe"
+          "$WEB_SMOKE_DIR/AIGoodFriend Browser.exe" --self-test-bundled-kernel --data-dir "$WORK/smoke-data-3"
+
+          gh release upload "$TAG" "$SETUP" "$WEBSETUP" --repo "$GITHUB_REPOSITORY" --clobber
 
   assemble-macos:
     name: Assemble & verify macOS ${{ matrix.label }} (.dmg)
