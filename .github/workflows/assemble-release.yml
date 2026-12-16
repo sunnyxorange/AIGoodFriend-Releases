@@ -7,6 +7,11 @@ on:
         description: Release tag (e.g. client-v1.6.2) holding agf-stage-payload-<version>.zip
         required: true
         type: string
+      update_portal:
+        description: Update docs/releases-manifest.json and docs/index.html (GitHub Pages / aihaopengyou.com)
+        required: false
+        default: 'true'
+        type: string
 
 permissions:
   contents: write
@@ -26,6 +31,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.tag }}
+          UPDATE_PORTAL: ${{ inputs.update_portal || 'true' }}
         run: |
           $ErrorActionPreference = 'Stop'
           $ver = $env:TAG -replace '^client-v', ''
@@ -351,30 +357,34 @@ jobs:
               notesPath,
             ], { stdio: 'inherit' })
 
-            mkdirSync('docs', { recursive: true })
-            const manifest = {
-              product: 'AIGoodFriend',
-              tag,
-              version: ver,
-              publishedAt: new Date().toISOString(),
-              releaseUrl: `https://github.com/${repo}/releases/tag/${tag}`,
-              assets: manifestAssets,
-            }
-            writeFileSync('docs/releases-manifest.json', `${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
+            if (String(process.env.UPDATE_PORTAL || 'true').trim().toLowerCase() !== 'false') {
+              mkdirSync('docs', { recursive: true })
+              const manifest = {
+                product: 'AIGoodFriend',
+                tag,
+                version: ver,
+                publishedAt: new Date().toISOString(),
+                releaseUrl: `https://github.com/${repo}/releases/tag/${tag}`,
+                assets: manifestAssets,
+              }
+              writeFileSync('docs/releases-manifest.json', `${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
 
-            let indexHtml = readFileSync('docs/index.html', 'utf8')
-            indexHtml = indexHtml.replace(/&lt;\s*75\s*KiB/gu, '&lt; 80 KiB')
-            const fallbackBlock = [
-              'const FALLBACK_MANIFEST = {',
-              `      tag: '${tag}',`,
-              `      version: '${ver}',`,
-              '      assets: [',
-              ...manifestAssets.map(a => `        { name: '${a.name}', size: ${a.size}, sha256: '${a.sha256}', url: '${a.url}' },`),
-              '      ]',
-              '    };',
-            ].join('\n')
-            indexHtml = indexHtml.replace(/const FALLBACK_MANIFEST = \{[\s\S]*?\r?\n    \};/u, fallbackBlock)
-            writeFileSync('docs/index.html', indexHtml, 'utf8')
+              let indexHtml = readFileSync('docs/index.html', 'utf8')
+              indexHtml = indexHtml.replace(/&lt;\s*75\s*KiB/gu, '&lt; 80 KiB')
+              const fallbackBlock = [
+                'const FALLBACK_MANIFEST = {',
+                `      tag: '${tag}',`,
+                `      version: '${ver}',`,
+                '      assets: [',
+                ...manifestAssets.map(a => `        { name: '${a.name}', size: ${a.size}, sha256: '${a.sha256}', url: '${a.url}' },`),
+                '      ]',
+                '    };',
+              ].join('\n')
+              indexHtml = indexHtml.replace(/const FALLBACK_MANIFEST = \{[\s\S]*?\r?\n    \};/u, fallbackBlock)
+              writeFileSync('docs/index.html', indexHtml, 'utf8')
+            } else {
+              console.log(`[finalize-release] UPDATE_PORTAL=false -> skipping docs/releases-manifest.json & docs/index.html update so portal stays on current release.`)
+            }
           }
 
           main().catch(err => {
@@ -383,7 +393,7 @@ jobs:
           })
           EOF
 
-          if ! git diff --quiet docs/releases-manifest.json docs/index.html; then
+          if [ "${UPDATE_PORTAL:-true}" != "false" ] && ! git diff --quiet docs/releases-manifest.json docs/index.html; then
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
             git add docs/releases-manifest.json docs/index.html
