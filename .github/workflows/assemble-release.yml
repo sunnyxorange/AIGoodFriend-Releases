@@ -31,7 +31,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.tag }}
-          UPDATE_PORTAL: ${{ inputs.update_portal || 'true' }}
         run: |
           $ErrorActionPreference = 'Stop'
           $ver = $env:TAG -replace '^client-v', ''
@@ -211,6 +210,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.tag }}
+          UPDATE_PORTAL: ${{ inputs.update_portal || 'true' }}
         run: |
           set -euo pipefail
           git fetch origin binaries-only:refs/remotes/origin/binaries-only
