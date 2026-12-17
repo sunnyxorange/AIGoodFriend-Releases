@@ -3,7 +3,7 @@
   "tag": "browser-v1.1.8",
   "version": "1.1.8",
   "minKernelVersion": "150.0.7871.186",
-  "publishedAt": "2026-12-17T07:07:32Z",
+  "publishedAt": "2026-12-17T08:12:11Z",
   "releaseUrl": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/tag/browser-v1.1.8",
   "assets": [
     {
@@ -12,7 +12,7 @@
       "arch": "x64",
       "kind": "installer",
       "size": 201915630,
-      "sha256": "0334bc876b36b2f06281769f64f8c031119a77a8c91a381605367dd7510591b2",
+      "sha256": "f292a27924fba8038b3e9c2069f17cdcbce6004b9d0370a343c3457e844902ae",
       "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v1.1.8/AIGoodFriend-Browser-Setup-x64-v1.1.8.exe",
       "portalUrl": "https://www.aihaopengyou.com/v1/browser/release-asset/browser-v1.1.8/AIGoodFriend-Browser-Setup-x64-v1.1.8.exe"
     },
@@ -62,7 +62,7 @@
       "arch": "x64",
       "kind": "web-installer",
       "size": 193536,
-      "sha256": "12660d3da8386cb123545888fde97c9b9d898c4dd2ebaa03e91d5a614f5cfa51",
+      "sha256": "9a281e50f3e34742313bac8ba02abe682ddc2cbd207b6145cd5a36cc98a264bc",
       "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v1.1.8/AIGoodFriend-Browser-WebSetup-x64-v1.1.8.exe",
       "portalUrl": "https://www.aihaopengyou.com/v1/browser/release-asset/browser-v1.1.8/AIGoodFriend-Browser-WebSetup-x64-v1.1.8.exe"
     }
