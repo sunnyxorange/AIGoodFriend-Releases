@@ -115,17 +115,38 @@ jobs:
             writeFileSync(notesPath, notesLines.join('\n'), 'utf8')
 
             let releaseExists = false
+            let existingIsPrerelease = false
             try {
-              execFileSync('gh', ['release', 'view', tag, '--repo', repo], { stdio: 'ignore' })
+              const existing = JSON.parse(execFileSync('gh', ['release', 'view', tag, '--repo', repo, '--json', 'isPrerelease'], { encoding: 'utf8' }))
               releaseExists = true
+              existingIsPrerelease = Boolean(existing && existing.isPrerelease)
             } catch {}
 
             const title = String(payload.title || `AIGoodFriend Client ${tag}`)
+            const promoteLatest = String(payload.promote_latest || 'false').trim().toLowerCase() === 'true'
+            const updatePortal = String(payload.update_portal ?? 'true').trim().toLowerCase() !== 'false'
+            const editArgs = ['release', 'edit', tag, '--repo', repo, '--target', 'binaries-only', '--title', title, '--notes-file', notesPath]
+            if (promoteLatest) {
+              editArgs.push('--prerelease=false', '--latest')
+            }
+
             if (releaseExists) {
               execFileSync('gh', ['release', 'upload', tag, ...downloaded, '--repo', repo, '--clobber'], { stdio: 'inherit' })
-              execFileSync('gh', ['release', 'edit', tag, '--repo', repo, '--target', 'binaries-only', '--title', title, '--notes-file', notesPath], { stdio: 'inherit' })
+              execFileSync('gh', editArgs, { stdio: 'inherit' })
             } else {
-              execFileSync('gh', ['release', 'create', tag, ...downloaded, '--repo', repo, '--target', 'binaries-only', '--title', title, '--notes-file', notesPath], { stdio: 'inherit' })
+              const createArgs = ['release', 'create', tag, ...downloaded, '--repo', repo, '--target', 'binaries-only', '--title', title, '--notes-file', notesPath]
+              createArgs.push(promoteLatest ? '--latest' : '--prerelease')
+              execFileSync('gh', createArgs, { stdio: 'inherit' })
+            }
+
+            const releaseEndsUpNonPrerelease = promoteLatest || (releaseExists && !existingIsPrerelease)
+            if (!releaseEndsUpNonPrerelease) {
+              console.log('[ingest-release] promote_latest=false -> release stays pre-release; run promote-release.yml to roll out')
+              return
+            }
+            if (!updatePortal) {
+              console.log('[ingest-release] update_portal=false -> skipping docs/releases-manifest.json update.')
+              return
             }
 
             // Update docs/releases-manifest.json on main so GitHub Pages updates automatically
