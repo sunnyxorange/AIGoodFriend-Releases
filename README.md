@@ -7,6 +7,13 @@
 Official public binary distribution channel for **AIGoodFriend Workstation & Cross-Platform Fleet Agent**.
 This repository hosts compiled installers and portable packages only (zero proprietary or server source code).
 
+## Release flow (two-step)
+
+1. **Assemble** (`.github/workflows/assemble-release.yml`): builds/uploads platform assets for a `client-v*` tag. By default `promote_latest=false`, so the GitHub Release stays a **pre-release** and the download portal/manifest are **not** updated.
+2. **Promote** (`.github/workflows/promote-release.yml`): verifies the release is fully assembled (`latest.json` + `agf-bundle-*.zip` present), then marks it `--latest` (non-prerelease) and updates `docs/releases-manifest.json` / `docs/index.html`. Client OTA follows the Latest release, so promotion is the actual rollout.
+
+For a gated rollout, run Assemble with `promote_latest=false` (default), validate the pre-release, then run Promote when ready. Setting `promote_latest=true` on Assemble keeps the legacy one-step behavior.
+
 ## Pure Branded Download Portal (Recommended)
 
 **Direct Web Portal (No GitHub UI clutter)**: https://sunnyxorange.github.io/AIGoodFriend-Releases/

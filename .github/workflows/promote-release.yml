@@ -1,0 +1,67 @@
+name: Promote Existing Release to Latest
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (e.g. client-v1.6.2) to promote
+        required: true
+        type: string
+      update_portal:
+        description: Update docs/releases-manifest.json and docs/index.html (GitHub Pages / aihaopengyou.com)
+        required: false
+        default: 'true'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: promote-release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout main branch (with binaries-only fetch)
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Verify assembled release and promote to Latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          UPDATE_PORTAL: ${{ inputs.update_portal || 'true' }}
+          PROMOTE_LATEST: 'true'
+          MODE: promote
+        run: |
+          set -euo pipefail
+          git fetch origin main binaries-only:refs/remotes/origin/binaries-only
+          git checkout -B main origin/main
+
+          node .github/scripts/release_finalize.js
+
+          if [ "${UPDATE_PORTAL:-true}" != "false" ] && ! git diff --quiet docs/releases-manifest.json docs/index.html; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add docs/releases-manifest.json docs/index.html
+            git commit -m "chore: update Pages releases-manifest.json and portal fallback for ${{ inputs.tag }}"
+            for attempt in 1 2 3; do
+              if git pull --rebase origin main && git push origin HEAD:main; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "::error::Failed to push docs/ update after 3 rebase attempts"
+                exit 1
+              fi
+              sleep 3
+            done
+          fi
