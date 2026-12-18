@@ -115,9 +115,11 @@ jobs:
             writeFileSync(notesPath, notesLines.join('\n'), 'utf8')
 
             let releaseExists = false
+            let existingIsPrerelease = false
             try {
-              execFileSync('gh', ['release', 'view', tag, '--repo', repo], { stdio: 'ignore' })
+              const existing = JSON.parse(execFileSync('gh', ['release', 'view', tag, '--repo', repo, '--json', 'isPrerelease'], { encoding: 'utf8' }))
               releaseExists = true
+              existingIsPrerelease = Boolean(existing && existing.isPrerelease)
             } catch {}
 
             const title = String(payload.title || `AIGoodFriend Client ${tag}`)
@@ -126,8 +128,6 @@ jobs:
             const editArgs = ['release', 'edit', tag, '--repo', repo, '--target', 'binaries-only', '--title', title, '--notes-file', notesPath]
             if (promoteLatest) {
               editArgs.push('--prerelease=false', '--latest')
-            } else {
-              editArgs.push('--prerelease=true')
             }
 
             if (releaseExists) {
@@ -139,7 +139,8 @@ jobs:
               execFileSync('gh', createArgs, { stdio: 'inherit' })
             }
 
-            if (!promoteLatest) {
+            const releaseEndsUpNonPrerelease = promoteLatest || (releaseExists && !existingIsPrerelease)
+            if (!releaseEndsUpNonPrerelease) {
               console.log('[ingest-release] promote_latest=false -> release stays pre-release; run promote-release.yml to roll out')
               return
             }
