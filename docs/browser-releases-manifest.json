@@ -1,122 +1,122 @@
 {
   "product": "AIGoodFriend-Browser",
-  "tag": "browser-v1.1.14",
-  "version": "1.1.14",
+  "tag": "browser-v1.1.15",
+  "version": "1.1.15",
   "minKernelVersion": "150.0.7871.186",
-  "publishedAt": "2026-12-20T08:30:58Z",
-  "releaseUrl": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/tag/browser-v1.1.14",
+  "publishedAt": "2026-12-20T13:14:35Z",
+  "releaseUrl": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/tag/browser-v1.1.15",
   "assets": [
     {
-      "name": "AIGoodFriend-Browser-Setup-x64-v1.1.14.exe",
+      "name": "AIGoodFriend-Browser-Setup-x64-v1.1.15.exe",
       "os": "windows",
       "arch": "x64",
       "kind": "installer",
-      "size": 201909357,
-      "sha256": "f00cafd574d660ac70084ae099903c0bcd875968891d5af8659a9496ac8b8833",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v1.1.14/AIGoodFriend-Browser-Setup-x64-v1.1.14.exe",
-      "portalUrl": "https://www.aihaopengyou.com/v1/browser/release-asset/browser-v1.1.14/AIGoodFriend-Browser-Setup-x64-v1.1.14.exe"
+      "size": 201911681,
+      "sha256": "57aab467fc8188eb229fe241bb96cdb0b3ad46239ab3f5bf84068e88bd2ed08b",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v1.1.15/AIGoodFriend-Browser-Setup-x64-v1.1.15.exe",
+      "portalUrl": "https://www.aihaopengyou.com/v1/browser/release-asset/browser-v1.1.15/AIGoodFriend-Browser-Setup-x64-v1.1.15.exe"
     },
     {
-      "name": "AIGoodFriend-Browser-macOS-arm64-v1.1.14.dmg",
+      "name": "AIGoodFriend-Browser-macOS-arm64-v1.1.15.dmg",
       "os": "macos",
       "arch": "arm64",
       "kind": "dmg",
-      "size": 198006843,
-      "sha256": "db607ecf8ca1e22b373c62f600cde08a88a1c26059a144632448cd1cee0376b4",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v1.1.14/AIGoodFriend-Browser-macOS-arm64-v1.1.14.dmg",
-      "portalUrl": "https://www.aihaopengyou.com/v1/browser/release-asset/browser-v1.1.14/AIGoodFriend-Browser-macOS-arm64-v1.1.14.dmg"
+      "size": 198029567,
+      "sha256": "692c39b748c3e305edff0a596e9873220de22028f150affe43dc5d1ba835c28b",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v1.1.15/AIGoodFriend-Browser-macOS-arm64-v1.1.15.dmg",
+      "portalUrl": "https://www.aihaopengyou.com/v1/browser/release-asset/browser-v1.1.15/AIGoodFriend-Browser-macOS-arm64-v1.1.15.dmg"
     },
     {
-      "name": "AIGoodFriend-Browser-macOS-x64-v1.1.14.dmg",
+      "name": "AIGoodFriend-Browser-macOS-x64-v1.1.15.dmg",
       "os": "macos",
       "arch": "x64",
       "kind": "dmg",
-      "size": 210403601,
-      "sha256": "e4671ac250a2c4dd85da2d2b124eaf50c9778e044fc45b0a417bd8425afb26e1",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v1.1.14/AIGoodFriend-Browser-macOS-x64-v1.1.14.dmg",
-      "portalUrl": "https://www.aihaopengyou.com/v1/browser/release-asset/browser-v1.1.14/AIGoodFriend-Browser-macOS-x64-v1.1.14.dmg"
+      "size": 210388199,
+      "sha256": "162c13f0928b46302bca67702480138708ab4c0ad30c6e485697975e7312492e",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v1.1.15/AIGoodFriend-Browser-macOS-x64-v1.1.15.dmg",
+      "portalUrl": "https://www.aihaopengyou.com/v1/browser/release-asset/browser-v1.1.15/AIGoodFriend-Browser-macOS-x64-v1.1.15.dmg"
     },
     {
-      "name": "AIGoodFriend-Browser-Linux-x64-v1.1.14.tar.gz",
+      "name": "AIGoodFriend-Browser-Linux-x64-v1.1.15.tar.gz",
       "os": "linux",
       "arch": "x64",
       "kind": "tar.gz",
-      "size": 229329761,
-      "sha256": "eb1bc7bf1319b45686f2990926a76f82e88e69e48fcb74f6a38f26e9a5d94b2f",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v1.1.14/AIGoodFriend-Browser-Linux-x64-v1.1.14.tar.gz",
-      "portalUrl": "https://www.aihaopengyou.com/v1/browser/release-asset/browser-v1.1.14/AIGoodFriend-Browser-Linux-x64-v1.1.14.tar.gz"
+      "size": 229331725,
+      "sha256": "67a2323dadfb8fe7472a6e7802729919936f5590a934006b0aafc45aa70055c2",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v1.1.15/AIGoodFriend-Browser-Linux-x64-v1.1.15.tar.gz",
+      "portalUrl": "https://www.aihaopengyou.com/v1/browser/release-asset/browser-v1.1.15/AIGoodFriend-Browser-Linux-x64-v1.1.15.tar.gz"
     },
     {
-      "name": "AIGoodFriend-Browser-Linux-arm64-v1.1.14.tar.gz",
+      "name": "AIGoodFriend-Browser-Linux-arm64-v1.1.15.tar.gz",
       "os": "linux",
       "arch": "arm64",
       "kind": "tar.gz",
-      "size": 245909878,
-      "sha256": "85f152c66e4b47f809cfb23d5d245450f489f50abf1c187dec9c584c016c4648",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v1.1.14/AIGoodFriend-Browser-Linux-arm64-v1.1.14.tar.gz",
-      "portalUrl": "https://www.aihaopengyou.com/v1/browser/release-asset/browser-v1.1.14/AIGoodFriend-Browser-Linux-arm64-v1.1.14.tar.gz"
+      "size": 245911799,
+      "sha256": "3b6d8e9c77a23de79f976f07b9567d2654c6eace03609f729bb407e4583aaef4",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v1.1.15/AIGoodFriend-Browser-Linux-arm64-v1.1.15.tar.gz",
+      "portalUrl": "https://www.aihaopengyou.com/v1/browser/release-asset/browser-v1.1.15/AIGoodFriend-Browser-Linux-arm64-v1.1.15.tar.gz"
     },
     {
-      "name": "AIGoodFriend-Browser-WebSetup-x64-v1.1.14.exe",
+      "name": "AIGoodFriend-Browser-WebSetup-x64-v1.1.15.exe",
       "os": "windows",
       "arch": "x64",
       "kind": "web-installer",
       "size": 193536,
-      "sha256": "c5d036d20c317e3e1dcdea8b7fdeb066e91dfd76659f27ade977db9e90d249aa",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v1.1.14/AIGoodFriend-Browser-WebSetup-x64-v1.1.14.exe",
-      "portalUrl": "https://www.aihaopengyou.com/v1/browser/release-asset/browser-v1.1.14/AIGoodFriend-Browser-WebSetup-x64-v1.1.14.exe"
+      "sha256": "ef80820036107be5fb646c484f11b9b430fa3835c9f70de226549eaeadb7410c",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v1.1.15/AIGoodFriend-Browser-WebSetup-x64-v1.1.15.exe",
+      "portalUrl": "https://www.aihaopengyou.com/v1/browser/release-asset/browser-v1.1.15/AIGoodFriend-Browser-WebSetup-x64-v1.1.15.exe"
     }
   ],
   "otaCoreAssets": [
     {
-      "name": "agf-browser-core-windows-x64-v1.1.14.exe",
+      "name": "agf-browser-core-windows-x64-v1.1.15.exe",
       "os": "windows",
       "arch": "x64",
       "kind": "ota-core",
-      "size": 10115072,
-      "sha256": "1280957e7a68bc0035d3f1fce5b80a41c34f8a5930853a9fb01f7518735b99fe",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v1.1.14/agf-browser-core-windows-x64-v1.1.14.exe",
-      "portalUrl": "https://www.aihaopengyou.com/v1/browser/release-asset/browser-v1.1.14/agf-browser-core-windows-x64-v1.1.14.exe"
+      "size": 10119168,
+      "sha256": "f9aefdad4b95f551fc518083ef794d193f542e588710dc282a90ecd9903ccfe3",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v1.1.15/agf-browser-core-windows-x64-v1.1.15.exe",
+      "portalUrl": "https://www.aihaopengyou.com/v1/browser/release-asset/browser-v1.1.15/agf-browser-core-windows-x64-v1.1.15.exe"
     },
     {
-      "name": "agf-browser-core-macos-arm64-v1.1.14",
+      "name": "agf-browser-core-macos-arm64-v1.1.15",
       "os": "macos",
       "arch": "arm64",
       "kind": "ota-core",
       "size": 9248114,
-      "sha256": "cf33479bbdc3009acfa54be5c7fb5de23c77a6875e7c4f6c88c4d61d12f53239",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v1.1.14/agf-browser-core-macos-arm64-v1.1.14",
-      "portalUrl": "https://www.aihaopengyou.com/v1/browser/release-asset/browser-v1.1.14/agf-browser-core-macos-arm64-v1.1.14"
+      "sha256": "2378acbe92a6c04c713529ac8c01b5074cd1862bad0d21628deee857d1d99544",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v1.1.15/agf-browser-core-macos-arm64-v1.1.15",
+      "portalUrl": "https://www.aihaopengyou.com/v1/browser/release-asset/browser-v1.1.15/agf-browser-core-macos-arm64-v1.1.15"
     },
     {
-      "name": "agf-browser-core-macos-x64-v1.1.14",
+      "name": "agf-browser-core-macos-x64-v1.1.15",
       "os": "macos",
       "arch": "x64",
       "kind": "ota-core",
-      "size": 9938624,
-      "sha256": "b4bdcccc636975f4f69e0f1dedc55cdfedf56be44de3634efd5a3cc6e649866b",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v1.1.14/agf-browser-core-macos-x64-v1.1.14",
-      "portalUrl": "https://www.aihaopengyou.com/v1/browser/release-asset/browser-v1.1.14/agf-browser-core-macos-x64-v1.1.14"
+      "size": 9942720,
+      "sha256": "c08207b9bd0efd64cf9f8fb97e6e103d61a57ad32b21c5a8e5fd13c3426f7b10",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v1.1.15/agf-browser-core-macos-x64-v1.1.15",
+      "portalUrl": "https://www.aihaopengyou.com/v1/browser/release-asset/browser-v1.1.15/agf-browser-core-macos-x64-v1.1.15"
     },
     {
-      "name": "agf-browser-core-linux-x64-v1.1.14",
+      "name": "agf-browser-core-linux-x64-v1.1.15",
       "os": "linux",
       "arch": "x64",
       "kind": "ota-core",
-      "size": 9666720,
-      "sha256": "1d3d7024c47444d22af8bc3960cea8d7b631458cbf3f3f2d68c821cf0c12310f",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v1.1.14/agf-browser-core-linux-x64-v1.1.14",
-      "portalUrl": "https://www.aihaopengyou.com/v1/browser/release-asset/browser-v1.1.14/agf-browser-core-linux-x64-v1.1.14"
+      "size": 9670816,
+      "sha256": "9a55017f68ec843837640cf3375ec4eecbde97bde148da507fc56c99b745f01b",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v1.1.15/agf-browser-core-linux-x64-v1.1.15",
+      "portalUrl": "https://www.aihaopengyou.com/v1/browser/release-asset/browser-v1.1.15/agf-browser-core-linux-x64-v1.1.15"
     },
     {
-      "name": "agf-browser-core-linux-arm64-v1.1.14",
+      "name": "agf-browser-core-linux-arm64-v1.1.15",
       "os": "linux",
       "arch": "arm64",
       "kind": "ota-core",
       "size": 9044128,
-      "sha256": "619ddeb1d192d2b1702e087a181c838ed878ca8cbd04c47b6a770d1cd630c66c",
-      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v1.1.14/agf-browser-core-linux-arm64-v1.1.14",
-      "portalUrl": "https://www.aihaopengyou.com/v1/browser/release-asset/browser-v1.1.14/agf-browser-core-linux-arm64-v1.1.14"
+      "sha256": "f9f0b9c3d3253682752cdc18dd5dac857a16ddc834b115240da7724fa915bcfb",
+      "url": "https://github.com/sunnyxorange/AIGoodFriend-Releases/releases/download/browser-v1.1.15/agf-browser-core-linux-arm64-v1.1.15",
+      "portalUrl": "https://www.aihaopengyou.com/v1/browser/release-asset/browser-v1.1.15/agf-browser-core-linux-arm64-v1.1.15"
     }
   ]
 }
