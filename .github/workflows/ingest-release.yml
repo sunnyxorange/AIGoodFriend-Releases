@@ -174,3 +174,12 @@ jobs:
             git commit -m "chore: update Pages releases-manifest.json for ${{ github.event.client_payload.tag }}"
             git push origin HEAD:main
           fi
+
+  sync-ota-r2:
+    # Chain the OTA -> Cloudflare R2 sync directly: this workflow edits the release with
+    # GITHUB_TOKEN, and events created by GITHUB_TOKEN do not trigger the `release` workflow.
+    needs: [ingest]
+    uses: ./.github/workflows/sync-ota-r2.yml
+    with:
+      tag: ${{ github.event.client_payload.tag }}
+    secrets: inherit

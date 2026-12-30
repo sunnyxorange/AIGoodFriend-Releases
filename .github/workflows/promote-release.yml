@@ -65,3 +65,12 @@ jobs:
               sleep 3
             done
           fi
+
+  sync-ota-r2:
+    # Chain the OTA -> Cloudflare R2 sync directly: this workflow edits the release with
+    # GITHUB_TOKEN, and events created by GITHUB_TOKEN do not trigger the `release` workflow.
+    needs: [promote]
+    uses: ./.github/workflows/sync-ota-r2.yml
+    with:
+      tag: ${{ inputs.tag }}
+    secrets: inherit

@@ -1,0 +1,128 @@
+name: Sync Desktop OTA to Cloudflare R2
+
+# Uploads ONLY the OTA hot-update files of a client-v* release to R2 bucket agf-ota:
+#   ota/client-v<ver>/agf-bundle-<ver>.zip
+#   ota/client-v<ver>/latest.json
+# Full installers are never uploaded.
+#
+# Triggers:
+#   release [published, edited]  - only when the release is created/edited by a user or PAT.
+#                                  Releases created/edited by this repo's workflows use GITHUB_TOKEN,
+#                                  and GitHub does not start new workflow runs from GITHUB_TOKEN events,
+#                                  so assemble-release.yml / promote-release.yml / ingest-release.yml
+#                                  call this workflow directly via workflow_call.
+#   workflow_dispatch            - manual backfill of any tag, e.g. client-v2.9.131
+#   pull_request                 - dry run only (SHA-256 verification of the current Latest release, never uploads)
+#   workflow_call                - chained from the release workflows above
+#
+# Required repository secrets (R2 S3 API token limited to bucket agf-ota, Object Read & Write):
+#   R2_ACCESS_KEY_ID
+#   R2_SECRET_ACCESS_KEY
+# Missing secrets fail the job with an explicit error; nothing is uploaded.
+
+on:
+  release:
+    types: [published, edited]
+  pull_request:
+    paths:
+      - .github/workflows/sync-ota-r2.yml
+      - .github/scripts/sync_ota_r2.sh
+      - .github/workflows/assemble-release.yml
+      - .github/workflows/promote-release.yml
+      - .github/workflows/ingest-release.yml
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to sync (e.g. client-v2.9.131)
+        required: true
+        type: string
+      dry_run:
+        description: Verify SHA-256 only, do not upload
+        required: false
+        default: false
+        type: boolean
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag to sync (e.g. client-v2.9.131)
+        required: true
+        type: string
+    secrets:
+      R2_ACCESS_KEY_ID:
+        required: false
+      R2_SECRET_ACCESS_KEY:
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-ota-r2-${{ inputs.tag || github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Verify SHA-256 and sync OTA files to R2
+    # Only desktop client tags; never drafts; ignore non client-v* releases (e.g. browser releases).
+    if: >-
+      github.event_name != 'release' ||
+      (!github.event.release.draft && startsWith(github.event.release.tag_name, 'client-v'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Release tags point at the binaries-only branch (NOTICE.txt only), so always check out
+      # the workflow revision on a branch that contains the script.
+      - name: Checkout workflow scripts
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'release' && github.event.repository.default_branch || github.sha }}
+          persist-credentials: false
+
+      - name: Resolve and validate tag
+        id: tag
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "release" ]; then
+            TAG="$RELEASE_TAG"
+          elif [ "$EVENT_NAME" = "pull_request" ]; then
+            TAG="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+            echo "pull_request dry run against Latest release $TAG"
+          else
+            TAG="$INPUT_TAG"
+          fi
+          TAG="$(printf '%s' "$TAG" | tr -d '[:space:]')"
+          if [[ ! "$TAG" =~ ^client-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag '$TAG' is not a desktop client release tag (expected client-v<major>.<minor>.<patch>)."
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Check R2 credentials are configured
+        if: ${{ github.event_name != 'pull_request' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          missing=()
+          [ -n "${R2_ACCESS_KEY_ID:-}" ] || missing+=("R2_ACCESS_KEY_ID")
+          [ -n "${R2_SECRET_ACCESS_KEY:-}" ] || missing+=("R2_SECRET_ACCESS_KEY")
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::Missing GitHub Actions secret(s): ${missing[*]}. Add an R2 S3 API token limited to bucket 'agf-ota' (Object Read & Write) as repository secrets R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY. Nothing was uploaded."
+            exit 1
+          fi
+          echo "R2 credentials are configured."
+
+      - name: Verify SHA-256, upload OTA files, read back from ota.aihaopengyou.com
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          DRY_RUN: ${{ (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.dry_run)) && 'true' || 'false' }}
+        run: bash .github/scripts/sync_ota_r2.sh
