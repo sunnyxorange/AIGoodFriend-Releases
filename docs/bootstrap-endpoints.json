@@ -1,0 +1,48 @@
+{
+  "payload": {
+    "schemaVersion": 1,
+    "issuedAt": 1798634752,
+    "expiresAt": 1801226752,
+    "portalOrigins": [
+      "https://aihaopengyou.com",
+      "https://www.aihaopengyou.com",
+      "https://cloud.aihaopengyou.com"
+    ],
+    "anycastDialIps": [
+      "104.18.26.120",
+      "104.18.32.47",
+      "162.159.135.42",
+      "162.159.152.4",
+      "172.64.80.1",
+      "172.64.155.209"
+    ],
+    "dohEndpoints": [
+      "https://223.5.5.5/resolve",
+      "https://223.6.6.6/resolve",
+      "https://1.12.12.12/resolve",
+      "https://120.53.53.53/resolve",
+      "https://1.1.1.1/dns-query"
+    ],
+    "outOfBandManifestUrls": [
+      "https://cdn.jsdelivr.net/gh/sunnyxorange/AIGoodFriend-Releases@main/docs/bootstrap-endpoints.json",
+      "https://fastly.jsdelivr.net/gh/sunnyxorange/AIGoodFriend-Releases@main/docs/bootstrap-endpoints.json",
+      "https://sunnyxorange.github.io/AIGoodFriend-Releases/bootstrap-endpoints.json"
+    ],
+    "downloadMirrors": [
+      {
+        "id": "hk-lisa-cmin2-standby",
+        "region": "HK",
+        "host": "edge-hk1.aihaopengyou.com",
+        "port": 443,
+        "dialIps": [
+          "154.44.27.210"
+        ],
+        "sni": "edge-hk1.aihaopengyou.com",
+        "priority": 5
+      }
+    ]
+  },
+  "algorithm": "ed25519",
+  "keyId": "p1",
+  "signature": "-uyp35gO3vortI_0EyDurh1ctrRQCtDfrWXMMxSrGHWFt-YJikP889dNbMf8iFuFN45jAUOzNV23yv-jDf5rAQ"
+}
